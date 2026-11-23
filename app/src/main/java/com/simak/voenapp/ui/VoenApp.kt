@@ -19,6 +19,7 @@ import com.simak.voenapp.ui.components.BottomBarDestination
 import com.simak.voenapp.ui.components.VoenBottomBar
 import com.simak.voenapp.ui.screens.HomeScreen
 import com.simak.voenapp.ui.screens.OnboardingScreen
+import com.simak.voenapp.ui.screens.NotesScreen
 import com.simak.voenapp.ui.screens.PlaceholderScreen
 import com.simak.voenapp.ui.screens.ProfileScreen
 import com.simak.voenapp.ui.screens.SearchScreen
@@ -30,6 +31,7 @@ private object Routes {
     const val sections = "sections"
     const val search = "search"
     const val profile = "profile"
+    const val notes = "notes"
 }
 
 private val bottomDestinations = listOf(
@@ -54,10 +56,11 @@ fun VoenApp() {
                     navController.navigate(Routes.home) { popUpTo(Routes.onboarding) { inclusive = true } }
                 })
             }
-            composable(Routes.home) { HomeScreen(onOpenSearch = { navController.navigate(Routes.search) }) }
+            composable(Routes.home) { HomeScreen(onOpenSearch = { navController.navigate(Routes.search) }, onOpenNotes = { navController.navigate(Routes.notes) }) }
             composable(Routes.sections) { SectionsScreen() }
             composable(Routes.search) { SearchScreen() }
             composable(Routes.profile) { ProfileScreen() }
+            composable(Routes.notes) { NotesScreen() }
             composable("navigator") { PlaceholderScreen("Навигатор", "Пошаговый маршрут по ситуации") }
             composable("case") { PlaceholderScreen("Моё дело", "Стадии и заметки по вашему делу") }
             composable("documents") { PlaceholderScreen("Документы", "Шаблоны и экспорт документов") }

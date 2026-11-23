@@ -41,6 +41,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -52,6 +54,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.simak.voenapp.data.ContentRepository
 import com.simak.voenapp.ui.components.PremiumCard
 import com.simak.voenapp.ui.components.SectionEyebrow
 import com.simak.voenapp.ui.components.ToolCard
@@ -94,7 +97,7 @@ fun OnboardingScreen(onContinue: () -> Unit) {
 }
 
 @Composable
-fun HomeScreen(onOpenSearch: () -> Unit) {
+fun HomeScreen(onOpenSearch: () -> Unit, onOpenNotes: () -> Unit) {
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = 54.dp, end = 20.dp, bottom = 110.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
@@ -120,6 +123,7 @@ fun HomeScreen(onOpenSearch: () -> Unit) {
         item { ToolCard(Icons.Outlined.Gavel, "Моё дело", "Стадии, заметки и контроль действий", onClick = {}, entryDelayMillis = 120) }
         item { ToolCard(Icons.Outlined.Calculate, "Расчёты", "Проверить выплаты и сроки", onClick = {}, entryDelayMillis = 180) }
         item { ToolCard(Icons.Outlined.Description, "Документы", "Готовые шаблоны для вашей ситуации", onClick = {}, entryDelayMillis = 240) }
+        item { ToolCard(Icons.Outlined.Tune, "Заметки и схемы", "Соберите визуальный маршрут по делу", onClick = onOpenNotes, entryDelayMillis = 300) }
         item {
             PremiumCard(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -134,17 +138,20 @@ fun HomeScreen(onOpenSearch: () -> Unit) {
 
 @Composable
 fun SectionsScreen() {
-    val sections = listOf("Выплаты и компенсации", "ВВК и здоровье", "Увольнение и служба", "Семья и жильё", "Жалобы и обращения")
+    val repository = remember(LocalContext.current) { ContentRepository.fromAssets(LocalContext.current) }
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = 54.dp, end = 20.dp, bottom = 110.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { SectionEyebrow("База знаний") }
         item { Text("Разделы", style = androidx.compose.material3.MaterialTheme.typography.headlineLarge) }
         item { Text("Выберите тему, чтобы быстро перейти к нужным материалам.", color = VoenColors.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 8.dp)) }
-        items(sections) { title ->
+        items(repository.sections, key = { it.id }) { section ->
             PremiumCard(modifier = Modifier.fillMaxWidth()) {
                 Row(modifier = Modifier.padding(17.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Surface(shape = RoundedCornerShape(12.dp), color = VoenColors.primaryContainer) { Icon(Icons.Outlined.MenuBook, contentDescription = null, tint = VoenColors.onPrimaryContainer, modifier = Modifier.padding(11.dp).size(21.dp)) }
+                    Text(section.icon, style = androidx.compose.material3.MaterialTheme.typography.titleLarge)
                     Spacer(Modifier.width(14.dp))
-                    Text(title, style = androidx.compose.material3.MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(section.title, style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
+                        Text("${section.count} материалов · ${section.description}", color = VoenColors.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+                    }
                     Icon(Icons.Outlined.NorthEast, contentDescription = null, tint = VoenColors.secondary, modifier = Modifier.size(19.dp))
                 }
             }
@@ -154,19 +161,32 @@ fun SectionsScreen() {
 
 @Composable
 fun SearchScreen() {
+    val repository = remember(LocalContext.current) { ContentRepository.fromAssets(LocalContext.current) }
     var query by rememberSaveable { mutableStateOf("") }
-    val examples = listOf("Как пройти ВВК", "Рапорт на увольнение", "Выплаты при ранении", "Жильё для семьи")
+    val results = remember(query, repository) { repository.search(query) }
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = 54.dp, end = 20.dp, bottom = 110.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { SectionEyebrow("Поиск по базе") }
         item { Text("Найдём нужное", style = androidx.compose.material3.MaterialTheme.typography.headlineLarge) }
         item {
             OutlinedTextField(value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth().animateContentSize(), singleLine = true, shape = RoundedCornerShape(16.dp), leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) }, placeholder = { Text("Например, выплаты") })
         }
-        item { SectionEyebrow(if (query.isBlank()) "Популярные запросы" else "Результаты") }
-        items(examples.filter { query.isBlank() || it.contains(query, ignoreCase = true) }) { item ->
-            PremiumCard(modifier = Modifier.fillMaxWidth()) { Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) { Text(item, style = androidx.compose.material3.MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f)); Icon(Icons.Outlined.NorthEast, contentDescription = null, tint = VoenColors.secondary) } }
+        item { SectionEyebrow(if (query.isBlank()) "Подсказки" else "Результаты · ${results.size}") }
+        if (query.isBlank()) {
+            items(listOf("выплаты при ранении", "как пройти ВВК", "рапорт на увольнение", "жильё для семьи")) { suggestion ->
+                PremiumCard(modifier = Modifier.fillMaxWidth()) { Text(suggestion, modifier = Modifier.padding(16.dp), color = VoenColors.onSurfaceVariant) }
+            }
+        } else {
+            items(results, key = { it.id }) { article ->
+                PremiumCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Text(article.title, style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
+                        Text(article.summary, color = VoenColors.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium)
+                        Text("${article.tags.joinToString(" · ")}  ·  ${article.updated}", color = VoenColors.secondary, style = androidx.compose.material3.MaterialTheme.typography.labelSmall)
+                    }
+                }
+            }
+            if (results.isEmpty()) item { Text("Пока ничего не нашли. Попробуйте изменить формулировку.", color = VoenColors.onSurfaceVariant) }
         }
-        if (query.isNotBlank() && examples.none { it.contains(query, ignoreCase = true) }) item { Text("Пока ничего не нашли. Попробуйте изменить формулировку.", color = VoenColors.onSurfaceVariant) }
     }
 }
 

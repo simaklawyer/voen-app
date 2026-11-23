@@ -15,7 +15,12 @@
 
 ## Этап 2 — контент и состояние
 
-- [ ] Перенести модели разделов, статей и материалов из `pravoboytsa`.
-- [ ] Добавить локальный repository и полнотекстовый поиск.
+- [x] Перенести 8 разделов и 51 метаданные статей из `pravoboytsa` в локальные JSON-ресурсы Android.
+- [x] Добавить Kotlin-модели `Section`, `ArticleMeta`, `Article`, `NoteNode` и `DiagramEdge`.
+- [x] Добавить `ContentRepository` с immutable-каталогом из `assets`.
+- [x] Перенести локальный поиск: нормализация `ё/е`, stop words, stem-подобные токены, ranking title/summary/tags и пустое состояние.
+- [x] Подключить реальные разделы и результаты поиска к Compose UI.
+- [x] Добавить экран «Заметки и схемы» с нативным canvas, zoom/pan, draggable note cards, selection, edges, удалением и animated-friendly surface states.
+- [ ] Добавить экран статьи с длинными русскоязычными текстами.
 - [ ] Добавить DataStore для роли, темы, избранного и истории.
-- [ ] Реализовать экран статьи с длинными русскоязычными текстами.
+- [ ] Вынести состояние canvas в DataStore/Room после стабилизации UX.

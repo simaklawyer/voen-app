@@ -1,0 +1,142 @@
+package com.simak.voenapp.ui.screens
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.ZoomIn
+import androidx.compose.material.icons.outlined.ZoomOut
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.consume
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.simak.voenapp.data.model.DiagramEdge
+import com.simak.voenapp.data.model.NoteNode
+import com.simak.voenapp.ui.components.SectionEyebrow
+import com.simak.voenapp.ui.theme.VoenColors
+import kotlin.math.roundToInt
+
+@Composable
+fun NotesScreen() {
+    val nodes = remember {
+        mutableStateListOf(
+            NoteNode("start", "Ситуация", "Зафиксируйте вопрос", 32f, 170f, "gold"),
+            NoteNode("action", "Действие", "Соберите документы", 210f, 110f),
+            NoteNode("result", "Результат", "Проверьте ответ", 388f, 220f, "blue")
+        )
+    }
+    val edges = remember { mutableStateListOf(DiagramEdge("start", "action"), DiagramEdge("action", "result")) }
+    var selectedId by remember { mutableStateOf<String?>(null) }
+    var scale by remember { mutableFloatStateOf(1f) }
+    var pan by remember { mutableStateOf(Offset.Zero) }
+
+    Box(Modifier.fillMaxSize().background(VoenColors.background)) {
+        Column(Modifier.fillMaxSize().padding(start = 20.dp, top = 54.dp, end = 20.dp)) {
+            SectionEyebrow("Рабочее поле")
+            Text("Заметки и схемы", style = MaterialTheme.typography.headlineLarge)
+            Text("Соберите собственный маршрут по делу", color = VoenColors.onSurfaceVariant, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp))
+            Surface(
+                modifier = Modifier.fillMaxSize().padding(top = 18.dp),
+                shape = RoundedCornerShape(26.dp),
+                color = MaterialTheme.colorScheme.surface,
+                tonalElevation = 2.dp
+            ) {
+                Box(Modifier.fillMaxSize().pointerInput(Unit) {
+                    detectTransformGestures { _, gesturePan, gestureZoom, _ ->
+                        scale = (scale * gestureZoom).coerceIn(0.65f, 2.2f)
+                        pan += gesturePan
+                    }
+                }) {
+                    Canvas(Modifier.fillMaxSize().graphicsLayer {
+                        translationX = pan.x
+                        translationY = pan.y
+                        scaleX = scale
+                        scaleY = scale
+                        transformOrigin = TransformOrigin(0f, 0f)
+                    }) {
+                        val byId = nodes.associateBy { it.id }
+                        edges.forEach { edge ->
+                            val from = byId[edge.from] ?: return@forEach
+                            val to = byId[edge.to] ?: return@forEach
+                            drawLine(Color(0xFF6E8C7A), Offset(from.x + 72f, from.y + 36f), Offset(to.x, to.y + 36f), strokeWidth = 3f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f)))
+                        }
+                    }
+                    nodes.forEach { node ->
+                        NoteCard(node, selectedId == node.id, onSelect = { selectedId = node.id }, onMove = { dx, dy ->
+                            val index = nodes.indexOfFirst { it.id == node.id }
+                            if (index >= 0) nodes[index] = nodes[index].copy(x = node.x + dx / scale, y = node.y + dy / scale)
+                        }, modifier = Modifier.graphicsLayer { translationX = pan.x; translationY = pan.y; scaleX = scale; scaleY = scale })
+                    }
+                    Surface(Modifier.align(Alignment.TopEnd).padding(12.dp), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.94f)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(onClick = { scale = (scale - .12f).coerceAtLeast(.65f) }) { Icon(Icons.Outlined.ZoomOut, "Уменьшить") }
+                            Text("${(scale * 100).roundToInt()}%", style = MaterialTheme.typography.labelMedium)
+                            IconButton(onClick = { scale = (scale + .12f).coerceAtMost(2.2f) }) { Icon(Icons.Outlined.ZoomIn, "Увеличить") }
+                            IconButton(onClick = { selectedId?.let { id -> nodes.removeAll { it.id == id }; edges.removeAll { it.from == id || it.to == id }; selectedId = null } }) { Icon(Icons.Outlined.DeleteOutline, "Удалить") }
+                        }
+                    }
+                    Surface(Modifier.align(Alignment.BottomStart).padding(12.dp), shape = RoundedCornerShape(15.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .95f)) {
+                        Row(Modifier.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Outlined.Link, "Связи", tint = MaterialTheme.colorScheme.secondary)
+                            Text("  Перетаскивайте карточки и масштабируйте поле", style = MaterialTheme.typography.labelSmall, color = VoenColors.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+        }
+        FloatingActionButton(onClick = {
+            val id = "note-${nodes.size + 1}"
+            nodes.add(NoteNode(id, "Новая заметка", "Добавьте мысль", 80f + nodes.size * 18f, 300f, "purple"))
+            selectedId = id
+        }, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 22.dp, bottom = 92.dp), containerColor = MaterialTheme.colorScheme.primary) {
+            Icon(Icons.Outlined.Add, "Добавить заметку")
+        }
+    }
+}
+
+@Composable
+private fun NoteCard(node: NoteNode, selected: Boolean, onSelect: () -> Unit, onMove: (Float, Float) -> Unit, modifier: Modifier) {
+    val color = when (node.colorKey) { "gold" -> Color(0xFFFFD98A); "blue" -> Color(0xFFB8D8FF); "purple" -> Color(0xFFD8C4FF); else -> Color(0xFFBCE7CF) }
+    Surface(onClick = onSelect, modifier = modifier.offset { IntOffset(node.x.roundToInt(), node.y.roundToInt()) }.size(width = 144.dp, height = 82.dp).pointerInput(node.id) {
+        detectDragGestures(onDrag = { change, dragAmount -> change.consume(); onMove(dragAmount.x, dragAmount.y) })
+    }, shape = RoundedCornerShape(16.dp), color = color, shadowElevation = if (selected) 10.dp else 3.dp, border = if (selected) androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text(node.title, style = MaterialTheme.typography.titleSmall, color = Color(0xFF17251D))
+            Text(node.text, style = MaterialTheme.typography.bodySmall, color = Color(0xFF344238))
+        }
+    }
+}
