@@ -1,0 +1,108 @@
+package com.simak.voenapp.data
+
+import android.content.Context
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.preferencesDataStore
+import com.simak.voenapp.data.model.DiagramEdge
+import com.simak.voenapp.data.model.NoteNode
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import org.json.JSONArray
+import org.json.JSONObject
+
+private val Context.boardDataStore by preferencesDataStore(name = "notes_board")
+
+data class BoardSnapshot(
+    val nodes: List<NoteNode>,
+    val edges: List<DiagramEdge>,
+    val scale: Float,
+    val panX: Float,
+    val panY: Float
+) {
+    companion object {
+        fun defaults() = BoardSnapshot(
+            nodes = listOf(
+                NoteNode("start", "Ситуация", "Зафиксируйте вопрос", 32f, 170f, "gold"),
+                NoteNode("action", "Действие", "Соберите документы", 210f, 110f),
+                NoteNode("result", "Результат", "Проверьте ответ", 388f, 220f, "blue")
+            ),
+            edges = listOf(DiagramEdge("start", "action"), DiagramEdge("action", "result")),
+            scale = 1f,
+            panX = 0f,
+            panY = 0f
+        )
+    }
+}
+
+class BoardStore(private val context: Context) {
+    val snapshots: Flow<BoardSnapshot> = context.boardDataStore.data.map { preferences ->
+        BoardSnapshot(
+            nodes = decodeNodes(preferences[NODES_KEY]),
+            edges = decodeEdges(preferences[EDGES_KEY]),
+            scale = preferences[SCALE_KEY] ?: 1f,
+            panX = preferences[PAN_X_KEY] ?: 0f,
+            panY = preferences[PAN_Y_KEY] ?: 0f
+        ).let { saved ->
+            if (saved.nodes.isEmpty()) BoardSnapshot.defaults() else saved
+        }
+    }
+
+    suspend fun save(snapshot: BoardSnapshot) {
+        context.boardDataStore.edit { preferences ->
+            preferences[NODES_KEY] = encodeNodes(snapshot.nodes)
+            preferences[EDGES_KEY] = encodeEdges(snapshot.edges)
+            preferences[SCALE_KEY] = snapshot.scale
+            preferences[PAN_X_KEY] = snapshot.panX
+            preferences[PAN_Y_KEY] = snapshot.panY
+        }
+    }
+
+    private fun encodeNodes(nodes: List<NoteNode>) = JSONArray().apply {
+        nodes.forEach { node ->
+            put(JSONObject().apply {
+                put("id", node.id)
+                put("title", node.title)
+                put("text", node.text)
+                put("x", node.x)
+                put("y", node.y)
+                put("color", node.colorKey)
+            })
+        }
+    }.toString()
+
+    private fun encodeEdges(edges: List<DiagramEdge>) = JSONArray().apply {
+        edges.forEach { edge -> put(JSONObject().apply { put("from", edge.from); put("to", edge.to) }) }
+    }.toString()
+
+    companion object {
+        private val NODES_KEY = stringPreferencesKey("nodes")
+        private val EDGES_KEY = stringPreferencesKey("edges")
+        private val SCALE_KEY = floatPreferencesKey("scale")
+        private val PAN_X_KEY = floatPreferencesKey("pan_x")
+        private val PAN_Y_KEY = floatPreferencesKey("pan_y")
+
+        private fun decodeNodes(raw: String?): List<NoteNode> = runCatching {
+            if (raw.isNullOrBlank()) return emptyList()
+            val json = JSONArray(raw)
+            buildList {
+                for (index in 0 until json.length()) {
+                    val item = json.getJSONObject(index)
+                    add(NoteNode(item.getString("id"), item.getString("title"), item.getString("text"), item.getDouble("x").toFloat(), item.getDouble("y").toFloat(), item.optString("color", "green")))
+                }
+            }
+        }.getOrDefault(emptyList())
+
+        private fun decodeEdges(raw: String?): List<DiagramEdge> = runCatching {
+            if (raw.isNullOrBlank()) return emptyList()
+            val json = JSONArray(raw)
+            buildList {
+                for (index in 0 until json.length()) {
+                    val item = json.getJSONObject(index)
+                    add(DiagramEdge(item.getString("from"), item.getString("to")))
+                }
+            }
+        }.getOrDefault(emptyList())
+    }
+}

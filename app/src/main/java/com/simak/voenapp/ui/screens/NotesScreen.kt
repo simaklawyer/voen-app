@@ -1,5 +1,6 @@
 package com.simak.voenapp.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,12 +27,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -40,35 +44,54 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.consume
-import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
+import com.simak.voenapp.data.BoardSnapshot
+import com.simak.voenapp.data.BoardStore
 import com.simak.voenapp.data.model.DiagramEdge
 import com.simak.voenapp.data.model.NoteNode
 import com.simak.voenapp.ui.components.SectionEyebrow
 import com.simak.voenapp.ui.theme.VoenColors
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlin.math.roundToInt
 
 @Composable
 fun NotesScreen() {
-    val nodes = remember {
-        mutableStateListOf(
-            NoteNode("start", "Ситуация", "Зафиксируйте вопрос", 32f, 170f, "gold"),
-            NoteNode("action", "Действие", "Соберите документы", 210f, 110f),
-            NoteNode("result", "Результат", "Проверьте ответ", 388f, 220f, "blue")
-        )
-    }
-    val edges = remember { mutableStateListOf(DiagramEdge("start", "action"), DiagramEdge("action", "result")) }
+    val context = LocalContext.current
+    val store = remember(context) { BoardStore(context) }
+    val nodes = remember { mutableStateListOf<NoteNode>() }
+    val edges = remember { mutableStateListOf<DiagramEdge>() }
+    var hydrated by remember { mutableStateOf(false) }
     var selectedId by remember { mutableStateOf<String?>(null) }
     var scale by remember { mutableFloatStateOf(1f) }
     var pan by remember { mutableStateOf(Offset.Zero) }
+
+    LaunchedEffect(store) {
+        val saved = store.snapshots.first()
+        nodes.clear()
+        nodes.addAll(saved.nodes)
+        edges.clear()
+        edges.addAll(saved.edges)
+        scale = saved.scale
+        pan = Offset(saved.panX, saved.panY)
+        hydrated = true
+    }
+    LaunchedEffect(store) {
+        snapshotFlow {
+            if (!hydrated) null else BoardSnapshot(nodes.toList(), edges.toList(), scale, pan.x, pan.y)
+        }.filterNotNull().debounce(350).collectLatest { store.save(it) }
+    }
 
     Box(Modifier.fillMaxSize().background(VoenColors.background)) {
         Column(Modifier.fillMaxSize().padding(start = 20.dp, top = 54.dp, end = 20.dp)) {
             SectionEyebrow("Рабочее поле")
             Text("Заметки и схемы", style = MaterialTheme.typography.headlineLarge)
-            Text("Соберите собственный маршрут по делу", color = VoenColors.onSurfaceVariant, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp))
+            Text("Сохраняется автоматически на этом устройстве", color = VoenColors.onSurfaceVariant, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp))
             Surface(
                 modifier = Modifier.fillMaxSize().padding(top = 18.dp),
                 shape = RoundedCornerShape(26.dp),
@@ -133,7 +156,7 @@ private fun NoteCard(node: NoteNode, selected: Boolean, onSelect: () -> Unit, on
     val color = when (node.colorKey) { "gold" -> Color(0xFFFFD98A); "blue" -> Color(0xFFB8D8FF); "purple" -> Color(0xFFD8C4FF); else -> Color(0xFFBCE7CF) }
     Surface(onClick = onSelect, modifier = modifier.offset { IntOffset(node.x.roundToInt(), node.y.roundToInt()) }.size(width = 144.dp, height = 82.dp).pointerInput(node.id) {
         detectDragGestures(onDrag = { change, dragAmount -> change.consume(); onMove(dragAmount.x, dragAmount.y) })
-    }, shape = RoundedCornerShape(16.dp), color = color, shadowElevation = if (selected) 10.dp else 3.dp, border = if (selected) androidx.compose.foundation.BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null) {
+    }, shape = RoundedCornerShape(16.dp), color = color, shadowElevation = if (selected) 10.dp else 3.dp, border = if (selected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Text(node.title, style = MaterialTheme.typography.titleSmall, color = Color(0xFF17251D))
             Text(node.text, style = MaterialTheme.typography.bodySmall, color = Color(0xFF344238))

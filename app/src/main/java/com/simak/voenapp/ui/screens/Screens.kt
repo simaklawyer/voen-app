@@ -1,6 +1,7 @@
 package com.simak.voenapp.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -137,14 +138,14 @@ fun HomeScreen(onOpenSearch: () -> Unit, onOpenNotes: () -> Unit) {
 }
 
 @Composable
-fun SectionsScreen() {
+fun SectionsScreen(onOpenArticle: (String) -> Unit) {
     val repository = remember(LocalContext.current) { ContentRepository.fromAssets(LocalContext.current) }
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = 54.dp, end = 20.dp, bottom = 110.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { SectionEyebrow("База знаний") }
         item { Text("Разделы", style = androidx.compose.material3.MaterialTheme.typography.headlineLarge) }
         item { Text("Выберите тему, чтобы быстро перейти к нужным материалам.", color = VoenColors.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 8.dp)) }
         items(repository.sections, key = { it.id }) { section ->
-            PremiumCard(modifier = Modifier.fillMaxWidth()) {
+            PremiumCard(modifier = Modifier.fillMaxWidth().clickable { repository.articlesForSection(section.id).firstOrNull()?.let { onOpenArticle(it.id) } }) {
                 Row(modifier = Modifier.padding(17.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(section.icon, style = androidx.compose.material3.MaterialTheme.typography.titleLarge)
                     Spacer(Modifier.width(14.dp))
@@ -160,7 +161,7 @@ fun SectionsScreen() {
 }
 
 @Composable
-fun SearchScreen() {
+fun SearchScreen(onOpenArticle: (String) -> Unit) {
     val repository = remember(LocalContext.current) { ContentRepository.fromAssets(LocalContext.current) }
     var query by rememberSaveable { mutableStateOf("") }
     val results = remember(query, repository) { repository.search(query) }
@@ -177,7 +178,7 @@ fun SearchScreen() {
             }
         } else {
             items(results, key = { it.id }) { article ->
-                PremiumCard(modifier = Modifier.fillMaxWidth()) {
+                PremiumCard(modifier = Modifier.fillMaxWidth().clickable { onOpenArticle(article.id) }) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                         Text(article.title, style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
                         Text(article.summary, color = VoenColors.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium)

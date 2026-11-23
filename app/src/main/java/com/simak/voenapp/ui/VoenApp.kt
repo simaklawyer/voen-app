@@ -11,6 +11,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -18,6 +20,8 @@ import androidx.navigation.compose.rememberNavController
 import com.simak.voenapp.ui.components.BottomBarDestination
 import com.simak.voenapp.ui.components.VoenBottomBar
 import com.simak.voenapp.ui.screens.HomeScreen
+import com.simak.voenapp.data.ContentRepository
+import com.simak.voenapp.ui.screens.ArticleReaderScreen
 import com.simak.voenapp.ui.screens.OnboardingScreen
 import com.simak.voenapp.ui.screens.NotesScreen
 import com.simak.voenapp.ui.screens.PlaceholderScreen
@@ -32,6 +36,7 @@ private object Routes {
     const val search = "search"
     const val profile = "profile"
     const val notes = "notes"
+    const val article = "article/{articleId}"
 }
 
 private val bottomDestinations = listOf(
@@ -44,6 +49,8 @@ private val bottomDestinations = listOf(
 @Composable
 fun VoenApp() {
     val navController = rememberNavController()
+    val context = LocalContext.current
+    val repository = remember(context) { ContentRepository.fromAssets(context) }
     var hasCompletedOnboarding by rememberSaveable { mutableStateOf(false) }
     val start = if (hasCompletedOnboarding) Routes.home else Routes.onboarding
     val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
@@ -57,10 +64,18 @@ fun VoenApp() {
                 })
             }
             composable(Routes.home) { HomeScreen(onOpenSearch = { navController.navigate(Routes.search) }, onOpenNotes = { navController.navigate(Routes.notes) }) }
-            composable(Routes.sections) { SectionsScreen() }
-            composable(Routes.search) { SearchScreen() }
+            composable(Routes.sections) { SectionsScreen(onOpenArticle = { navController.navigate("article/$it") }) }
+            composable(Routes.search) { SearchScreen(onOpenArticle = { navController.navigate("article/$it") }) }
             composable(Routes.profile) { ProfileScreen() }
             composable(Routes.notes) { NotesScreen() }
+            composable(Routes.article) { entry ->
+                ArticleReaderScreen(
+                    articleId = entry.arguments?.getString("articleId").orEmpty(),
+                    repository = repository,
+                    onBack = { navController.popBackStack() },
+                    onOpenArticle = { navController.navigate("article/$it") }
+                )
+            }
             composable("navigator") { PlaceholderScreen("Навигатор", "Пошаговый маршрут по ситуации") }
             composable("case") { PlaceholderScreen("Моё дело", "Стадии и заметки по вашему делу") }
             composable("documents") { PlaceholderScreen("Документы", "Шаблоны и экспорт документов") }

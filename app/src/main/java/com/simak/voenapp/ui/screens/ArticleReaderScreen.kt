@@ -1,0 +1,158 @@
+package com.simak.voenapp.ui.screens
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.ClickableText
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.ArrowForward
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.simak.voenapp.data.ContentRepository
+import com.simak.voenapp.data.model.ArticleMeta
+import com.simak.voenapp.ui.components.PremiumCard
+import com.simak.voenapp.ui.components.SectionEyebrow
+import com.simak.voenapp.ui.theme.VoenColors
+
+@Composable
+fun ArticleReaderScreen(
+    articleId: String,
+    repository: ContentRepository,
+    onBack: () -> Unit,
+    onOpenArticle: (String) -> Unit
+) {
+    val article = remember(articleId, repository) { repository.article(articleId) }
+    if (article == null) {
+        Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            IconButton(onClick = onBack) { Icon(Icons.Outlined.ArrowBack, "Назад") }
+            Text("Материал не найден", style = MaterialTheme.typography.headlineSmall)
+        }
+        return
+    }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 20.dp, top = 44.dp, end = 20.dp, bottom = 110.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        item {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onBack) { Icon(Icons.Outlined.ArrowBack, "Назад") }
+                SectionEyebrow("Материал · ${article.meta.updated}")
+                Spacer(Modifier.weight(1f))
+                IconButton(onClick = {}) { Icon(Icons.Outlined.BookmarkBorder, "Сохранить") }
+            }
+        }
+        item {
+            Text(article.meta.title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+            Text(article.meta.summary, modifier = Modifier.padding(top = 10.dp), style = MaterialTheme.typography.bodyLarge, color = VoenColors.onSurfaceVariant, lineHeight = 26.sp)
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                article.meta.tags.take(3).forEach { tag ->
+                    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                        Text("#$tag", modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp), color = MaterialTheme.colorScheme.onPrimaryContainer, style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+            }
+        }
+        items(parseMarkdown(article.body)) { block ->
+            when (block) {
+                is ReaderBlock.Heading -> Text(block.text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
+                is ReaderBlock.Bullet -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("•", color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.titleMedium)
+                    ReaderText(block.text, onOpenArticle, Modifier.weight(1f))
+                }
+                is ReaderBlock.Paragraph -> ReaderText(block.text, onOpenArticle)
+            }
+        }
+        item {
+            SectionEyebrow("Читайте также")
+            Spacer(Modifier.height(4.dp))
+        }
+        items(repository.relatedArticles(articleId), key = { it.id }) { related ->
+            RelatedArticleCard(related, onClick = { onOpenArticle(related.id) })
+        }
+    }
+}
+
+@Composable
+private fun ReaderText(text: String, onOpenArticle: (String) -> Unit, modifier: Modifier = Modifier) {
+    val annotated = remember(text) { linkAnnotatedString(text) }
+    ClickableText(
+        text = annotated,
+        modifier = modifier.fillMaxWidth(),
+        style = MaterialTheme.typography.bodyLarge.copy(color = VoenColors.onSurface, lineHeight = 27.sp),
+        onClick = { position -> annotated.getStringAnnotations("article", position, position).firstOrNull()?.let { onOpenArticle(it.item) } }
+    )
+}
+
+@Composable
+private fun RelatedArticleCard(article: ArticleMeta, onClick: () -> Unit) {
+    PremiumCard(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
+        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text(article.title, style = MaterialTheme.typography.titleMedium)
+                Text(article.summary, style = MaterialTheme.typography.bodySmall, color = VoenColors.onSurfaceVariant)
+            }
+            Icon(Icons.Outlined.ArrowForward, "Открыть", tint = MaterialTheme.colorScheme.secondary)
+        }
+    }
+}
+
+private sealed interface ReaderBlock {
+    data class Heading(val text: String) : ReaderBlock
+    data class Paragraph(val text: String) : ReaderBlock
+    data class Bullet(val text: String) : ReaderBlock
+}
+
+private fun parseMarkdown(markdown: String): List<ReaderBlock> = markdown.lines()
+    .map(String::trim)
+    .filter(String::isNotBlank)
+    .map { line ->
+        when {
+            line.startsWith("## ") -> ReaderBlock.Heading(line.removePrefix("## "))
+            line.startsWith("- ") -> ReaderBlock.Bullet(line.removePrefix("- "))
+            else -> ReaderBlock.Paragraph(line)
+        }
+    }
+
+private fun linkAnnotatedString(text: String): AnnotatedString = buildAnnotatedString {
+    val pattern = Regex("\\[([^]]+)]\\(article:([^)]+)\\)")
+    var cursor = 0
+    pattern.findAll(text).forEach { match ->
+        append(text.substring(cursor, match.range.first))
+        pushStringAnnotation("article", match.groupValues[2])
+        withStyle(SpanStyle(color = VoenColors.secondary, fontWeight = FontWeight.SemiBold)) { append(match.groupValues[1]) }
+        pop()
+        cursor = match.range.last + 1
+    }
+    append(text.substring(cursor))
+}

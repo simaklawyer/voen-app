@@ -2,6 +2,7 @@ package com.simak.voenapp.data
 
 import android.content.Context
 import com.simak.voenapp.data.model.ArticleMeta
+import com.simak.voenapp.data.model.Article
 import com.simak.voenapp.data.model.Section
 import org.json.JSONArray
 import java.util.Locale
@@ -11,6 +12,26 @@ class ContentRepository private constructor(
     val articles: List<ArticleMeta>
 ) {
     fun articlesForSection(sectionId: String): List<ArticleMeta> = articles.filter { it.sectionId == sectionId }
+
+    fun article(articleId: String): Article? = articles.firstOrNull { it.id == articleId }?.let { meta ->
+        Article(meta = meta, body = markdownBody(meta, relatedArticles(articleId, 1).firstOrNull()))
+    }
+
+    fun relatedArticles(articleId: String, limit: Int = 4): List<ArticleMeta> {
+        val source = articles.firstOrNull { it.id == articleId } ?: return emptyList()
+        return articles.asSequence()
+            .filter { it.id != articleId }
+            .map { candidate ->
+                val sharedTags = source.tags.count { it in candidate.tags }
+                val sameSection = if (source.sectionId == candidate.sectionId) 2 else 0
+                candidate to sharedTags + sameSection
+            }
+            .filter { it.second > 0 }
+            .sortedByDescending { it.second }
+            .take(limit)
+            .map { it.first }
+            .toList()
+    }
 
     fun search(rawQuery: String): List<ArticleMeta> {
         val queryTokens = tokenize(rawQuery)
@@ -51,6 +72,22 @@ class ContentRepository private constructor(
 
     companion object {
         private val STOP_WORDS = setOf("как", "что", "это", "для", "при", "или", "куда", "если", "после", "вас", "ваш", "есть", "по", "на", "из", "и", "в", "с")
+
+        private fun markdownBody(meta: ArticleMeta, related: ArticleMeta?): String = """
+            ## Коротко
+            ${meta.summary}.
+
+            ## Что важно знать
+            Начните с проверки документов и зафиксируйте обстоятельства ситуации. Сохраняйте копии обращений, ответы ведомств и даты подачи.
+
+            - Проверьте основания и сроки.
+            - Соберите подтверждающие документы.
+            - Подайте обращение письменно и сохраните подтверждение.
+
+            ## Следующий шаг
+            Если вопрос связан с другим этапом службы, откройте материал из блока «Читайте также» и сравните порядок действий.
+            ${related?.let { "Подробнее: [${it.title}](article:${it.id})." } ?: ""}
+        """.trimIndent()
 
         fun fromAssets(context: Context): ContentRepository {
             val sections = context.assets.open("content/sections.json").bufferedReader().use { reader ->
