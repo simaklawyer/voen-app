@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -52,12 +54,27 @@ fun ContactsScreen() {
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            SectionEyebrow("Связь с командой")
-            Text("Мы на связи", style = MaterialTheme.typography.headlineLarge)
-            Text("Выберите удобный канал. Приложение не собирает персональные данные и не содержит формы обращения.", modifier = Modifier.padding(top = 7.dp), color = VoenColors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+            Box(
+                modifier = Modifier.fillMaxWidth().background(
+                    Brush.linearGradient(listOf(Color(0xFF1C4938), Color(0xFF14231B))),
+                    RoundedCornerShape(28.dp)
+                )
+            ) {
+                Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        SectionEyebrow("Связь с командой")
+                        Spacer(Modifier.weight(1f))
+                        Surface(shape = RoundedCornerShape(50), color = Color(0xFF78C99F).copy(alpha = .15f)) {
+                            Text("OFFICIAL", color = Color(0xFF9DE0B8), style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
+                        }
+                    }
+                    Text("Мы на связи", style = MaterialTheme.typography.headlineLarge, color = Color.White)
+                    Text("Выберите удобный канал. Без формы обратной связи и без сбора персональных данных.", color = Color(0xFFB9CDBF), style = MaterialTheme.typography.bodyMedium, lineHeight = 21.sp)
+                }
+            }
         }
         item {
-            Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.primaryContainer, modifier = Modifier.fillMaxWidth(), tonalElevation = 3.dp) {
                 Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.primary) {
                         Icon(Icons.Outlined.Gavel, "Право бойца", tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.padding(13.dp).size(27.dp))

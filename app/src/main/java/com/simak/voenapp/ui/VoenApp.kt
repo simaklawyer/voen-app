@@ -32,22 +32,11 @@ import com.simak.voenapp.ui.screens.ProfileScreen
 import com.simak.voenapp.ui.screens.SearchScreen
 import com.simak.voenapp.ui.screens.SectionsScreen
 
-private object Routes {
-    const val onboarding = "onboarding"
-    const val home = "home"
-    const val sections = "sections"
-    const val search = "search"
-    const val profile = "profile"
-    const val notes = "notes"
-    const val article = "article/{articleId}"
-    const val contacts = "contacts"
-}
-
 private val bottomDestinations = listOf(
-    BottomBarDestination(Routes.home, "Главная", Icons.Outlined.Home),
-    BottomBarDestination(Routes.sections, "Разделы", Icons.Outlined.GridView),
-    BottomBarDestination(Routes.search, "Поиск", Icons.Outlined.Search),
-    BottomBarDestination(Routes.profile, "Профиль", Icons.Outlined.AccountCircle)
+    BottomBarDestination(AppRoutes.home, "Главная", Icons.Outlined.Home),
+    BottomBarDestination(AppRoutes.sections, "Разделы", Icons.Outlined.GridView),
+    BottomBarDestination(AppRoutes.search, "Поиск", Icons.Outlined.Search),
+    BottomBarDestination(AppRoutes.profile, "Профиль", Icons.Outlined.AccountCircle)
 )
 
 @Composable
@@ -58,30 +47,30 @@ fun VoenApp() {
     val userStore = remember(context) { UserPreferencesStore(context) }
     val boardStore = remember(context) { BoardStore(context) }
     var hasCompletedOnboarding by rememberSaveable { mutableStateOf(false) }
-    val start = if (hasCompletedOnboarding) Routes.home else Routes.onboarding
+    val start = if (hasCompletedOnboarding) AppRoutes.home else AppRoutes.onboarding
     val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
 
     androidx.compose.foundation.layout.Box(modifier = Modifier) {
         NavHost(navController = navController, startDestination = start) {
-            composable(Routes.onboarding) {
+            composable(AppRoutes.onboarding) {
                 OnboardingScreen(onContinue = {
                     hasCompletedOnboarding = true
-                    navController.navigate(Routes.home) { popUpTo(Routes.onboarding) { inclusive = true } }
+                    navController.navigate(AppRoutes.home) { popUpTo(AppRoutes.onboarding) { inclusive = true } }
                 })
             }
-            composable(Routes.home) { HomeScreen(onOpenSearch = { navController.navigate(Routes.search) }, onOpenNotes = { navController.navigate(Routes.notes) }, onOpenContacts = { navController.navigate(Routes.contacts) }) }
-            composable(Routes.sections) { SectionsScreen(onOpenArticle = { navController.navigate("article/$it") }) }
-            composable(Routes.search) { SearchScreen(onOpenArticle = { navController.navigate("article/$it") }, onOpenNotes = { navController.navigate(Routes.notes) }, boardStore = boardStore) }
-            composable(Routes.profile) { ProfileScreen(repository = repository, userStore = userStore, onOpenArticle = { navController.navigate("article/$it") }) }
-            composable(Routes.notes) { NotesScreen() }
-            composable(Routes.contacts) { ContactsScreen() }
-            composable(Routes.article) { entry ->
+            composable(AppRoutes.home) { HomeScreen(onOpenSearch = { navController.navigate(AppRoutes.search) }, onOpenNotes = { navController.navigate(AppRoutes.notes) }, onOpenContacts = { navController.navigate(AppRoutes.contacts) }) }
+            composable(AppRoutes.sections) { SectionsScreen(onOpenArticle = { navController.navigate(AppRoutes.articlePath(it)) }) }
+            composable(AppRoutes.search) { SearchScreen(onOpenArticle = { navController.navigate(AppRoutes.articlePath(it)) }, onOpenNotes = { navController.navigate(AppRoutes.notes) }, boardStore = boardStore) }
+            composable(AppRoutes.profile) { ProfileScreen(repository = repository, userStore = userStore, onOpenArticle = { navController.navigate(AppRoutes.articlePath(it)) }) }
+            composable(AppRoutes.notes) { NotesScreen() }
+            composable(AppRoutes.contacts) { ContactsScreen() }
+            composable(AppRoutes.article) { entry ->
                 ArticleReaderScreen(
                     articleId = entry.arguments?.getString("articleId").orEmpty(),
                     repository = repository,
                     userStore = userStore,
                     onBack = { navController.popBackStack() },
-                    onOpenArticle = { navController.navigate("article/$it") }
+                    onOpenArticle = { navController.navigate(AppRoutes.articlePath(it)) }
                 )
             }
             composable("navigator") { PlaceholderScreen("Навигатор", "Пошаговый маршрут по ситуации") }
@@ -89,7 +78,7 @@ fun VoenApp() {
             composable("documents") { PlaceholderScreen("Документы", "Шаблоны и экспорт документов") }
             composable("calc") { PlaceholderScreen("Расчёты", "Понятные расчёты по вашей ситуации") }
         }
-        if (currentRoute != Routes.onboarding && currentRoute in bottomDestinations.map { it.route }) {
+        if (currentRoute != AppRoutes.onboarding && currentRoute in bottomDestinations.map { it.route }) {
             VoenBottomBar(
                 destinations = bottomDestinations,
                 currentRoute = currentRoute,
