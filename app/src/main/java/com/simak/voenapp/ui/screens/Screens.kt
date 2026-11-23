@@ -1,0 +1,184 @@
+package com.simak.voenapp.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Calculate
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Gavel
+import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.NorthEast
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.simak.voenapp.ui.components.PremiumCard
+import com.simak.voenapp.ui.components.SectionEyebrow
+import com.simak.voenapp.ui.components.ToolCard
+import com.simak.voenapp.ui.theme.VoenColors
+
+@Composable
+fun OnboardingScreen(onContinue: () -> Unit) {
+    var selectedRole by rememberSaveable { mutableStateOf("Военнослужащий") }
+    val roles = listOf("Военнослужащий", "Член семьи", "Призывник")
+    Box(modifier = Modifier.fillMaxSize().background(VoenColors.background)) {
+        Box(modifier = Modifier.fillMaxWidth().height(330.dp).background(Brush.verticalGradient(listOf(Color(0xFF163A2A), VoenColors.background))))
+        Column(modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 54.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                Surface(shape = RoundedCornerShape(18.dp), color = VoenColors.primaryContainer) {
+                    Icon(Icons.Outlined.Shield, contentDescription = null, tint = VoenColors.onPrimaryContainer, modifier = Modifier.padding(16.dp).size(34.dp))
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("ПравоБойца", style = androidx.compose.material3.MaterialTheme.typography.headlineLarge)
+                    Text("Навигатор по правам военнослужащих и их семей", style = androidx.compose.material3.MaterialTheme.typography.bodyLarge, color = VoenColors.onSurfaceVariant)
+                }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                SectionEyebrow("Начнём с малого")
+                Text("Кому помочь?", style = androidx.compose.material3.MaterialTheme.typography.headlineMedium)
+                roles.forEach { role ->
+                    FilterChip(selected = selectedRole == role, onClick = { selectedRole = role }, label = { Text(role) }, modifier = Modifier.fillMaxWidth())
+                }
+                Spacer(Modifier.height(4.dp))
+                Button(onClick = onContinue, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp), colors = ButtonDefaults.buttonColors(containerColor = VoenColors.primary)) {
+                    Text("Открыть навигатор")
+                    Spacer(Modifier.width(8.dp))
+                    Icon(Icons.Outlined.NorthEast, contentDescription = null, modifier = Modifier.size(18.dp))
+                }
+                Text("Справочные материалы. Не являются юридической консультацией.", style = androidx.compose.material3.MaterialTheme.typography.labelSmall, color = VoenColors.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+fun HomeScreen(onOpenSearch: () -> Unit) {
+    LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = 54.dp, end = 20.dp, bottom = 110.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        item {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
+                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                    SectionEyebrow("ПравоБойца")
+                    Text("Разберёмся вместе.", style = androidx.compose.material3.MaterialTheme.typography.headlineLarge)
+                    Text("Выберите путь или найдите нужный материал.", style = androidx.compose.material3.MaterialTheme.typography.bodyMedium, color = VoenColors.onSurfaceVariant)
+                }
+                Surface(shape = RoundedCornerShape(14.dp), color = VoenColors.surfaceVariant) { Icon(Icons.Outlined.FavoriteBorder, contentDescription = "Избранное", tint = VoenColors.secondary, modifier = Modifier.padding(12.dp).size(23.dp)) }
+            }
+        }
+        item {
+            Surface(onClick = onOpenSearch, shape = RoundedCornerShape(18.dp), color = VoenColors.surfaceVariant, modifier = Modifier.fillMaxWidth()) {
+                Row(modifier = Modifier.padding(horizontal = 16.dp, vertical = 15.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Outlined.Search, contentDescription = null, tint = VoenColors.onSurfaceVariant)
+                    Spacer(Modifier.width(12.dp))
+                    Text("Что вас беспокоит?", color = VoenColors.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.bodyLarge)
+                }
+            }
+        }
+        item { SectionEyebrow("Инструменты") }
+        item { ToolCard(Icons.Outlined.MenuBook, "Навигатор", "Пошаговый маршрут по ситуации", onClick = {}) }
+        item { ToolCard(Icons.Outlined.Gavel, "Моё дело", "Стадии, заметки и контроль действий", onClick = {}) }
+        item { ToolCard(Icons.Outlined.Calculate, "Расчёты", "Проверить выплаты и сроки", onClick = {}) }
+        item { ToolCard(Icons.Outlined.Description, "Документы", "Готовые шаблоны для вашей ситуации", onClick = {}) }
+        item {
+            PremiumCard(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SectionEyebrow("Важно")
+                    Text("Материалы обновляются и дополняются", style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
+                    Text("Сохраняйте важное в избранное — доступ к материалам останется под рукой.", style = androidx.compose.material3.MaterialTheme.typography.bodyMedium, color = VoenColors.onSurfaceVariant)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SectionsScreen() {
+    val sections = listOf("Выплаты и компенсации", "ВВК и здоровье", "Увольнение и служба", "Семья и жильё", "Жалобы и обращения")
+    LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = 54.dp, end = 20.dp, bottom = 110.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item { SectionEyebrow("База знаний") }
+        item { Text("Разделы", style = androidx.compose.material3.MaterialTheme.typography.headlineLarge) }
+        item { Text("Выберите тему, чтобы быстро перейти к нужным материалам.", color = VoenColors.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 8.dp)) }
+        items(sections) { title ->
+            PremiumCard(modifier = Modifier.fillMaxWidth()) {
+                Row(modifier = Modifier.padding(17.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Surface(shape = RoundedCornerShape(12.dp), color = VoenColors.primaryContainer) { Icon(Icons.Outlined.MenuBook, contentDescription = null, tint = VoenColors.onPrimaryContainer, modifier = Modifier.padding(11.dp).size(21.dp)) }
+                    Spacer(Modifier.width(14.dp))
+                    Text(title, style = androidx.compose.material3.MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    Icon(Icons.Outlined.NorthEast, contentDescription = null, tint = VoenColors.secondary, modifier = Modifier.size(19.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SearchScreen() {
+    var query by rememberSaveable { mutableStateOf("") }
+    val examples = listOf("Как пройти ВВК", "Рапорт на увольнение", "Выплаты при ранении", "Жильё для семьи")
+    LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = 54.dp, end = 20.dp, bottom = 110.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        item { SectionEyebrow("Поиск по базе") }
+        item { Text("Найдём нужное", style = androidx.compose.material3.MaterialTheme.typography.headlineLarge) }
+        item {
+            OutlinedTextField(value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(16.dp), leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) }, placeholder = { Text("Например, выплаты") })
+        }
+        item { SectionEyebrow(if (query.isBlank()) "Популярные запросы" else "Результаты") }
+        items(examples.filter { query.isBlank() || it.contains(query, ignoreCase = true) }) { item ->
+            PremiumCard(modifier = Modifier.fillMaxWidth()) { Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) { Text(item, style = androidx.compose.material3.MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f)); Icon(Icons.Outlined.NorthEast, contentDescription = null, tint = VoenColors.secondary) } }
+        }
+        if (query.isNotBlank() && examples.none { it.contains(query, ignoreCase = true) }) item { Text("Пока ничего не нашли. Попробуйте изменить формулировку.", color = VoenColors.onSurfaceVariant) }
+    }
+}
+
+@Composable
+fun ProfileScreen() {
+    LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = 54.dp, end = 20.dp, bottom = 110.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        item { SectionEyebrow("Ваш профиль") }
+        item { Text("Профиль", style = androidx.compose.material3.MaterialTheme.typography.headlineLarge) }
+        item { PremiumCard(modifier = Modifier.fillMaxWidth()) { Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { Text("Военнослужащий", style = androidx.compose.material3.MaterialTheme.typography.titleLarge); Text("Настройки и сохранённые материалы появятся здесь.", color = VoenColors.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium) } } }
+        item { ToolCard(Icons.Outlined.FavoriteBorder, "Избранное", "Сохранённые статьи и материалы", onClick = {}) }
+        item { ToolCard(Icons.Outlined.Tune, "Настройки", "Тема, уведомления и приватность", onClick = {}) }
+    }
+}
+
+@Composable
+fun PlaceholderScreen(title: String, subtitle: String) {
+    Column(modifier = Modifier.fillMaxSize().padding(start = 20.dp, top = 60.dp, end = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        SectionEyebrow("Скоро")
+        Text(title, style = androidx.compose.material3.MaterialTheme.typography.headlineLarge)
+        Text(subtitle, color = VoenColors.onSurfaceVariant)
+        OutlinedButton(onClick = {}, modifier = Modifier.padding(top = 14.dp)) { Text("Раздел в разработке") }
+    }
+}
