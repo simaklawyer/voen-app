@@ -17,15 +17,19 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.ZoomIn
 import androidx.compose.material.icons.outlined.ZoomOut
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -68,6 +72,10 @@ fun NotesScreen() {
     val edges = remember { mutableStateListOf<DiagramEdge>() }
     var hydrated by remember { mutableStateOf(false) }
     var selectedId by remember { mutableStateOf<String?>(null) }
+    var linkMode by remember { mutableStateOf(false) }
+    var editingNode by remember { mutableStateOf<NoteNode?>(null) }
+    var editTitle by remember { mutableStateOf("") }
+    var editText by remember { mutableStateOf("") }
     var scale by remember { mutableFloatStateOf(1f) }
     var pan by remember { mutableStateOf(Offset.Zero) }
 
@@ -119,7 +127,12 @@ fun NotesScreen() {
                         }
                     }
                     nodes.forEach { node ->
-                        NoteCard(node, selectedId == node.id, onSelect = { selectedId = node.id }, onMove = { dx, dy ->
+                        NoteCard(node, selectedId == node.id, onSelect = {
+                            if (linkMode && selectedId != null && selectedId != node.id) {
+                                if (edges.none { it.from == selectedId && it.to == node.id }) edges.add(DiagramEdge(selectedId!!, node.id))
+                                linkMode = false
+                            } else selectedId = node.id
+                        }, onMove = { dx, dy ->
                             val index = nodes.indexOfFirst { it.id == node.id }
                             if (index >= 0) nodes[index] = nodes[index].copy(x = node.x + dx / scale, y = node.y + dy / scale)
                         }, modifier = Modifier.graphicsLayer { translationX = pan.x; translationY = pan.y; scaleX = scale; scaleY = scale })
@@ -129,13 +142,17 @@ fun NotesScreen() {
                             IconButton(onClick = { scale = (scale - .12f).coerceAtLeast(.65f) }) { Icon(Icons.Outlined.ZoomOut, "Уменьшить") }
                             Text("${(scale * 100).roundToInt()}%", style = MaterialTheme.typography.labelMedium)
                             IconButton(onClick = { scale = (scale + .12f).coerceAtMost(2.2f) }) { Icon(Icons.Outlined.ZoomIn, "Увеличить") }
+                            IconButton(enabled = selectedId != null, onClick = {
+                                nodes.firstOrNull { it.id == selectedId }?.let { node -> editingNode = node; editTitle = node.title; editText = node.text }
+                            }) { Icon(Icons.Outlined.Edit, "Редактировать") }
+                            IconButton(onClick = { linkMode = !linkMode }) { Icon(Icons.Outlined.Link, "Связать", tint = if (linkMode) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) }
                             IconButton(onClick = { selectedId?.let { id -> nodes.removeAll { it.id == id }; edges.removeAll { it.from == id || it.to == id }; selectedId = null } }) { Icon(Icons.Outlined.DeleteOutline, "Удалить") }
                         }
                     }
                     Surface(Modifier.align(Alignment.BottomStart).padding(12.dp), shape = RoundedCornerShape(15.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .95f)) {
                         Row(Modifier.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Outlined.Link, "Связи", tint = MaterialTheme.colorScheme.secondary)
-                            Text("  Перетаскивайте карточки и масштабируйте поле", style = MaterialTheme.typography.labelSmall, color = VoenColors.onSurfaceVariant)
+                            Text(if (linkMode) "  Выберите второй узел для создания связи" else "  Перетаскивайте карточки и масштабируйте поле", style = MaterialTheme.typography.labelSmall, color = VoenColors.onSurfaceVariant)
                         }
                     }
                 }
@@ -147,6 +164,26 @@ fun NotesScreen() {
             selectedId = id
         }, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 22.dp, bottom = 92.dp), containerColor = MaterialTheme.colorScheme.primary) {
             Icon(Icons.Outlined.Add, "Добавить заметку")
+        }
+        editingNode?.let { node ->
+            AlertDialog(
+                onDismissRequest = { editingNode = null },
+                title = { Text("Редактировать заметку") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        OutlinedTextField(value = editTitle, onValueChange = { editTitle = it }, label = { Text("Заголовок") }, singleLine = true)
+                        OutlinedTextField(value = editText, onValueChange = { editText = it }, label = { Text("Текст") }, minLines = 3)
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        val index = nodes.indexOfFirst { it.id == node.id }
+                        if (index >= 0) nodes[index] = nodes[index].copy(title = editTitle.ifBlank { "Без названия" }, text = editText)
+                        editingNode = null
+                    }) { Text("Сохранить") }
+                },
+                dismissButton = { TextButton(onClick = { editingNode = null }) { Text("Отмена") } }
+            )
         }
     }
 }

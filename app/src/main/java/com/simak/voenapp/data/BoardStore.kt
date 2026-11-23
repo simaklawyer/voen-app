@@ -3,6 +3,7 @@ package com.simak.voenapp.data
 import android.content.Context
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.simak.voenapp.data.model.DiagramEdge
@@ -44,9 +45,7 @@ class BoardStore(private val context: Context) {
             scale = preferences[SCALE_KEY] ?: 1f,
             panX = preferences[PAN_X_KEY] ?: 0f,
             panY = preferences[PAN_Y_KEY] ?: 0f
-        ).let { saved ->
-            if (saved.nodes.isEmpty()) BoardSnapshot.defaults() else saved
-        }
+        ).let { saved -> if (preferences[INITIALIZED_KEY] == true) saved else BoardSnapshot.defaults() }
     }
 
     suspend fun save(snapshot: BoardSnapshot) {
@@ -56,6 +55,7 @@ class BoardStore(private val context: Context) {
             preferences[SCALE_KEY] = snapshot.scale
             preferences[PAN_X_KEY] = snapshot.panX
             preferences[PAN_Y_KEY] = snapshot.panY
+            preferences[INITIALIZED_KEY] = true
         }
     }
 
@@ -82,6 +82,7 @@ class BoardStore(private val context: Context) {
         private val SCALE_KEY = floatPreferencesKey("scale")
         private val PAN_X_KEY = floatPreferencesKey("pan_x")
         private val PAN_Y_KEY = floatPreferencesKey("pan_y")
+        private val INITIALIZED_KEY = booleanPreferencesKey("initialized")
 
         private fun decodeNodes(raw: String?): List<NoteNode> = runCatching {
             if (raw.isNullOrBlank()) return emptyList()

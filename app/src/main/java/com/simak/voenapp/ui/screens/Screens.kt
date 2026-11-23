@@ -27,7 +27,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material.icons.outlined.Gavel
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.NorthEast
 import androidx.compose.material.icons.outlined.Search
@@ -42,6 +44,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.getValue
@@ -56,6 +59,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.simak.voenapp.data.ContentRepository
+import com.simak.voenapp.data.BoardSnapshot
+import com.simak.voenapp.data.BoardStore
+import com.simak.voenapp.data.UserPreferencesStore
 import com.simak.voenapp.ui.components.PremiumCard
 import com.simak.voenapp.ui.components.SectionEyebrow
 import com.simak.voenapp.ui.components.ToolCard
@@ -161,10 +167,15 @@ fun SectionsScreen(onOpenArticle: (String) -> Unit) {
 }
 
 @Composable
-fun SearchScreen(onOpenArticle: (String) -> Unit) {
+fun SearchScreen(onOpenArticle: (String) -> Unit, onOpenNotes: () -> Unit, boardStore: BoardStore) {
     val repository = remember(LocalContext.current) { ContentRepository.fromAssets(LocalContext.current) }
+    val board by boardStore.snapshots.collectAsState(initial = BoardSnapshot.defaults())
     var query by rememberSaveable { mutableStateOf("") }
     val results = remember(query, repository) { repository.search(query) }
+    val noteResults = remember(query, board.nodes) {
+        val normalized = query.lowercase().replace('ё', 'е')
+        if (normalized.isBlank()) emptyList() else board.nodes.filter { "${it.title} ${it.text}".lowercase().replace('ё', 'е').contains(normalized) }
+    }
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = 54.dp, end = 20.dp, bottom = 110.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { SectionEyebrow("Поиск по базе") }
         item { Text("Найдём нужное", style = androidx.compose.material3.MaterialTheme.typography.headlineLarge) }
@@ -187,18 +198,53 @@ fun SearchScreen(onOpenArticle: (String) -> Unit) {
                 }
             }
             if (results.isEmpty()) item { Text("Пока ничего не нашли. Попробуйте изменить формулировку.", color = VoenColors.onSurfaceVariant) }
+            if (noteResults.isNotEmpty()) {
+                item { SectionEyebrow("В ваших заметках · ${noteResults.size}") }
+                items(noteResults, key = { it.id }) { note ->
+                    PremiumCard(modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenNotes)) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text(note.title, style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
+                            Text(note.text, color = VoenColors.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium)
+                            Text("Заметка на рабочем поле", color = VoenColors.secondary, style = androidx.compose.material3.MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
+            }
         }
     }
 }
 
 @Composable
-fun ProfileScreen() {
+fun ProfileScreen(repository: ContentRepository, userStore: UserPreferencesStore, onOpenArticle: (String) -> Unit) {
+    val state by userStore.state.collectAsState(initial = com.simak.voenapp.data.UserReadingState())
+    val favoriteArticles = state.favorites.mapNotNull(repository::article).map { it.meta }
+    val historyArticles = state.history.mapNotNull(repository::article).map { it.meta }
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = 54.dp, end = 20.dp, bottom = 110.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { SectionEyebrow("Ваш профиль") }
         item { Text("Профиль", style = androidx.compose.material3.MaterialTheme.typography.headlineLarge) }
-        item { PremiumCard(modifier = Modifier.fillMaxWidth()) { Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { Text("Военнослужащий", style = androidx.compose.material3.MaterialTheme.typography.titleLarge); Text("Настройки и сохранённые материалы появятся здесь.", color = VoenColors.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium) } } }
-        item { ToolCard(Icons.Outlined.FavoriteBorder, "Избранное", "Сохранённые статьи и материалы", onClick = {}) }
+        item { PremiumCard(modifier = Modifier.fillMaxWidth()) { Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { Text("Военнослужащий", style = androidx.compose.material3.MaterialTheme.typography.titleLarge); Text("${favoriteArticles.size} избранных · ${historyArticles.size} в истории чтения", color = VoenColors.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium) } } }
+        item { SectionEyebrow("Сохранённое") }
+        item { ToolCard(Icons.Outlined.Bookmark, "Избранное", "${favoriteArticles.size} сохранённых материалов", onClick = {}) }
+        items(favoriteArticles, key = { "favorite-${it.id}" }) { article ->
+            SavedArticleCard(article, "Избранное", onOpenArticle)
+        }
+        item { SectionEyebrow("Недавно читали") }
+        item { ToolCard(Icons.Outlined.History, "История чтения", "Последние открытые материалы", onClick = {}) }
+        items(historyArticles, key = { "history-${it.id}" }) { article ->
+            SavedArticleCard(article, "История", onOpenArticle)
+        }
         item { ToolCard(Icons.Outlined.Tune, "Настройки", "Тема, уведомления и приватность", onClick = {}) }
+    }
+}
+
+@Composable
+private fun SavedArticleCard(article: com.simak.voenapp.data.model.ArticleMeta, eyebrow: String, onOpenArticle: (String) -> Unit) {
+    PremiumCard(modifier = Modifier.fillMaxWidth().clickable { onOpenArticle(article.id) }) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text(eyebrow.uppercase(), color = VoenColors.secondary, style = androidx.compose.material3.MaterialTheme.typography.labelSmall)
+            Text(article.title, style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
+            Text(article.summary, color = VoenColors.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+        }
     }
 }
 

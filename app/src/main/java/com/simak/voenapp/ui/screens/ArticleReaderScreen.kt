@@ -19,13 +19,18 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.ArrowForward
 import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.AnnotatedString
@@ -36,19 +41,26 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.simak.voenapp.data.ContentRepository
+import com.simak.voenapp.data.UserPreferencesStore
 import com.simak.voenapp.data.model.ArticleMeta
 import com.simak.voenapp.ui.components.PremiumCard
 import com.simak.voenapp.ui.components.SectionEyebrow
 import com.simak.voenapp.ui.theme.VoenColors
+import kotlinx.coroutines.launch
 
 @Composable
 fun ArticleReaderScreen(
     articleId: String,
     repository: ContentRepository,
+    userStore: UserPreferencesStore,
     onBack: () -> Unit,
     onOpenArticle: (String) -> Unit
 ) {
     val article = remember(articleId, repository) { repository.article(articleId) }
+    val readingState by userStore.state.collectAsState(initial = com.simak.voenapp.data.UserReadingState())
+    val coroutineScope = rememberCoroutineScope()
+    val isFavorite = articleId in readingState.favorites
+    LaunchedEffect(articleId) { userStore.recordRead(articleId) }
     if (article == null) {
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             IconButton(onClick = onBack) { Icon(Icons.Outlined.ArrowBack, "Назад") }
@@ -67,7 +79,9 @@ fun ArticleReaderScreen(
                 IconButton(onClick = onBack) { Icon(Icons.Outlined.ArrowBack, "Назад") }
                 SectionEyebrow("Материал · ${article.meta.updated}")
                 Spacer(Modifier.weight(1f))
-                IconButton(onClick = {}) { Icon(Icons.Outlined.BookmarkBorder, "Сохранить") }
+                IconButton(onClick = { coroutineScope.launch { userStore.toggleFavorite(articleId) } }) {
+                    Icon(if (isFavorite) Icons.Outlined.Bookmark else Icons.Outlined.BookmarkBorder, if (isFavorite) "Убрать из избранного" else "Сохранить")
+                }
             }
         }
         item {

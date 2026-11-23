@@ -21,6 +21,8 @@ import com.simak.voenapp.ui.components.BottomBarDestination
 import com.simak.voenapp.ui.components.VoenBottomBar
 import com.simak.voenapp.ui.screens.HomeScreen
 import com.simak.voenapp.data.ContentRepository
+import com.simak.voenapp.data.BoardStore
+import com.simak.voenapp.data.UserPreferencesStore
 import com.simak.voenapp.ui.screens.ArticleReaderScreen
 import com.simak.voenapp.ui.screens.OnboardingScreen
 import com.simak.voenapp.ui.screens.NotesScreen
@@ -51,6 +53,8 @@ fun VoenApp() {
     val navController = rememberNavController()
     val context = LocalContext.current
     val repository = remember(context) { ContentRepository.fromAssets(context) }
+    val userStore = remember(context) { UserPreferencesStore(context) }
+    val boardStore = remember(context) { BoardStore(context) }
     var hasCompletedOnboarding by rememberSaveable { mutableStateOf(false) }
     val start = if (hasCompletedOnboarding) Routes.home else Routes.onboarding
     val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
@@ -65,13 +69,14 @@ fun VoenApp() {
             }
             composable(Routes.home) { HomeScreen(onOpenSearch = { navController.navigate(Routes.search) }, onOpenNotes = { navController.navigate(Routes.notes) }) }
             composable(Routes.sections) { SectionsScreen(onOpenArticle = { navController.navigate("article/$it") }) }
-            composable(Routes.search) { SearchScreen(onOpenArticle = { navController.navigate("article/$it") }) }
-            composable(Routes.profile) { ProfileScreen() }
+            composable(Routes.search) { SearchScreen(onOpenArticle = { navController.navigate("article/$it") }, onOpenNotes = { navController.navigate(Routes.notes) }, boardStore = boardStore) }
+            composable(Routes.profile) { ProfileScreen(repository = repository, userStore = userStore, onOpenArticle = { navController.navigate("article/$it") }) }
             composable(Routes.notes) { NotesScreen() }
             composable(Routes.article) { entry ->
                 ArticleReaderScreen(
                     articleId = entry.arguments?.getString("articleId").orEmpty(),
                     repository = repository,
+                    userStore = userStore,
                     onBack = { navController.popBackStack() },
                     onOpenArticle = { navController.navigate("article/$it") }
                 )
