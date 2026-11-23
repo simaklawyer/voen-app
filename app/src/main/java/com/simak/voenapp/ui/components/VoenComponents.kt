@@ -1,6 +1,13 @@
 package com.simak.voenapp.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.core.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,10 +25,19 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.simak.voenapp.ui.motion.VoenMotion
+import kotlinx.coroutines.delay
 
 @Composable
 fun SectionEyebrow(text: String) {
@@ -41,24 +57,31 @@ fun PremiumCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) 
 }
 
 @Composable
-fun ToolCard(icon: ImageVector, title: String, description: String, onClick: () -> Unit) {
-    androidx.compose.material3.Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        tonalElevation = 1.dp,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            androidx.compose.material3.Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.primaryContainer) {
-                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.padding(12.dp).size(24.dp))
+fun ToolCard(icon: ImageVector, title: String, description: String, onClick: () -> Unit, entryDelayMillis: Int = 0) {
+    var appeared by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(entryDelayMillis.toLong())
+        appeared = true
+    }
+    AnimatedVisibility(visible = appeared, enter = fadeIn(animationSpec = VoenMotion.enter) + slideInVertically(initialOffsetY = { it / 3 }, animationSpec = VoenMotion.enter)) {
+        androidx.compose.material3.Surface(
+            onClick = onClick,
+            shape = RoundedCornerShape(20.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant,
+            tonalElevation = 1.dp,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                androidx.compose.material3.Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                    Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.padding(12.dp).size(24.dp))
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(title, style = MaterialTheme.typography.titleMedium)
+                    Spacer(Modifier.size(3.dp))
+                    Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Text("→", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.secondary)
             }
-            Column(modifier = Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.size(3.dp))
-                Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            Text("→", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.secondary)
         }
     }
 }
@@ -67,10 +90,17 @@ fun ToolCard(icon: ImageVector, title: String, description: String, onClick: () 
 fun VoenBottomBar(destinations: List<BottomBarDestination>, currentRoute: String?, onSelect: (String) -> Unit) {
     NavigationBar(modifier = Modifier.navigationBarsPadding(), containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.98f), tonalElevation = 0.dp) {
         destinations.forEach { destination ->
+            val selected = currentRoute == destination.route
+            val indicatorColor by animateColorAsState(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface, label = "nav-indicator")
+            val iconScale by animateFloatAsState(if (selected) 1.08f else 1f, animationSpec = VoenMotion.selected, label = "nav-icon-scale")
             NavigationBarItem(
-                selected = currentRoute == destination.route,
+                selected = selected,
                 onClick = { onSelect(destination.route) },
-                icon = { Icon(destination.icon, contentDescription = destination.label) },
+                icon = {
+                    Box(modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(indicatorColor).padding(horizontal = 14.dp, vertical = 5.dp)) {
+                        Icon(destination.icon, contentDescription = destination.label, modifier = Modifier.graphicsLayer(scaleX = iconScale, scaleY = iconScale), tint = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                },
                 label = { Text(destination.label) }
             )
         }

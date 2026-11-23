@@ -16,6 +16,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.foundation.animateContentSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.Description
@@ -54,9 +60,11 @@ import com.simak.voenapp.ui.theme.VoenColors
 @Composable
 fun OnboardingScreen(onContinue: () -> Unit) {
     var selectedRole by rememberSaveable { mutableStateOf("Военнослужащий") }
+    val ambient = rememberInfiniteTransition(label = "onboarding-ambient")
+    val glow by ambient.animateFloat(initialValue = 0.72f, targetValue = 1f, animationSpec = infiniteRepeatable(tween(2200), RepeatMode.Reverse), label = "onboarding-glow")
     val roles = listOf("Военнослужащий", "Член семьи", "Призывник")
     Box(modifier = Modifier.fillMaxSize().background(VoenColors.background)) {
-        Box(modifier = Modifier.fillMaxWidth().height(330.dp).background(Brush.verticalGradient(listOf(Color(0xFF163A2A), VoenColors.background))))
+        Box(modifier = Modifier.fillMaxWidth().height(330.dp).background(Brush.verticalGradient(listOf(Color(0xFF163A2A).copy(alpha = glow), VoenColors.background))))
         Column(modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 54.dp), verticalArrangement = Arrangement.SpaceBetween) {
             Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
                 Surface(shape = RoundedCornerShape(18.dp), color = VoenColors.primaryContainer) {
@@ -108,10 +116,10 @@ fun HomeScreen(onOpenSearch: () -> Unit) {
             }
         }
         item { SectionEyebrow("Инструменты") }
-        item { ToolCard(Icons.Outlined.MenuBook, "Навигатор", "Пошаговый маршрут по ситуации", onClick = {}) }
-        item { ToolCard(Icons.Outlined.Gavel, "Моё дело", "Стадии, заметки и контроль действий", onClick = {}) }
-        item { ToolCard(Icons.Outlined.Calculate, "Расчёты", "Проверить выплаты и сроки", onClick = {}) }
-        item { ToolCard(Icons.Outlined.Description, "Документы", "Готовые шаблоны для вашей ситуации", onClick = {}) }
+        item { ToolCard(Icons.Outlined.MenuBook, "Навигатор", "Пошаговый маршрут по ситуации", onClick = {}, entryDelayMillis = 60) }
+        item { ToolCard(Icons.Outlined.Gavel, "Моё дело", "Стадии, заметки и контроль действий", onClick = {}, entryDelayMillis = 120) }
+        item { ToolCard(Icons.Outlined.Calculate, "Расчёты", "Проверить выплаты и сроки", onClick = {}, entryDelayMillis = 180) }
+        item { ToolCard(Icons.Outlined.Description, "Документы", "Готовые шаблоны для вашей ситуации", onClick = {}, entryDelayMillis = 240) }
         item {
             PremiumCard(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -152,7 +160,7 @@ fun SearchScreen() {
         item { SectionEyebrow("Поиск по базе") }
         item { Text("Найдём нужное", style = androidx.compose.material3.MaterialTheme.typography.headlineLarge) }
         item {
-            OutlinedTextField(value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(16.dp), leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) }, placeholder = { Text("Например, выплаты") })
+            OutlinedTextField(value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth().animateContentSize(), singleLine = true, shape = RoundedCornerShape(16.dp), leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) }, placeholder = { Text("Например, выплаты") })
         }
         item { SectionEyebrow(if (query.isBlank()) "Популярные запросы" else "Результаты") }
         items(examples.filter { query.isBlank() || it.contains(query, ignoreCase = true) }) { item ->

@@ -8,6 +8,8 @@ Android-приложение на базе UX и инструментов `pravo
 
 Сборка APK будет проверена в среде с Android SDK и Gradle wrapper. Текущая рабочая среда используется для разработки исходников, но Android SDK здесь не установлен.
 
+Анимации реализуются нативно через Compose Animation API: spring selected states, cubic-bezier transitions, stagger-появление карточек, ambient gradient и плавные состояния поиска. anime.js, tldraw и SwiftUI-компоненты не подключаются как runtime-зависимости.
+
 ## Источники
 
 - UX, экраны и инструменты: [`pravoboytsa`](https://github.com/simaklawyer/pravoboytsa)

@@ -9,6 +9,7 @@
 - [x] Добавить нижнюю навигацию: Главная, Разделы, Поиск, Профиль.
 - [x] Добавить базовые экраны главной, разделов, поиска и профиля.
 - [x] Добавить заготовки маршрутов Навигатор, Моё дело, Документы и Расчёты.
+- [x] Добавить native motion layer: spring selected states, stagger cards, animated gradient и плавные search states.
 - [ ] Проверить сборку в среде с Android SDK/Gradle.
 - [ ] Добавить launcher icon и splash assets.
 
