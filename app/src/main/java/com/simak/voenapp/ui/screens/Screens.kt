@@ -104,7 +104,7 @@ fun OnboardingScreen(onContinue: () -> Unit) {
 }
 
 @Composable
-fun HomeScreen(onOpenSearch: () -> Unit, onOpenNotes: () -> Unit) {
+fun HomeScreen(onOpenSearch: () -> Unit, onOpenNotes: () -> Unit, onOpenContacts: () -> Unit) {
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = 54.dp, end = 20.dp, bottom = 110.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
@@ -131,6 +131,7 @@ fun HomeScreen(onOpenSearch: () -> Unit, onOpenNotes: () -> Unit) {
         item { ToolCard(Icons.Outlined.Calculate, "Расчёты", "Проверить выплаты и сроки", onClick = {}, entryDelayMillis = 180) }
         item { ToolCard(Icons.Outlined.Description, "Документы", "Готовые шаблоны для вашей ситуации", onClick = {}, entryDelayMillis = 240) }
         item { ToolCard(Icons.Outlined.Tune, "Заметки и схемы", "Соберите визуальный маршрут по делу", onClick = onOpenNotes, entryDelayMillis = 300) }
+        item { ToolCard(Icons.Outlined.Gavel, "Связаться с компанией", "Сайт, email, Telegram и контакт юриста", onClick = onOpenContacts, entryDelayMillis = 360) }
         item {
             PremiumCard(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

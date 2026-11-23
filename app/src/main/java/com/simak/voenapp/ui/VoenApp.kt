@@ -24,6 +24,7 @@ import com.simak.voenapp.data.ContentRepository
 import com.simak.voenapp.data.BoardStore
 import com.simak.voenapp.data.UserPreferencesStore
 import com.simak.voenapp.ui.screens.ArticleReaderScreen
+import com.simak.voenapp.ui.screens.ContactsScreen
 import com.simak.voenapp.ui.screens.OnboardingScreen
 import com.simak.voenapp.ui.screens.NotesScreen
 import com.simak.voenapp.ui.screens.PlaceholderScreen
@@ -39,6 +40,7 @@ private object Routes {
     const val profile = "profile"
     const val notes = "notes"
     const val article = "article/{articleId}"
+    const val contacts = "contacts"
 }
 
 private val bottomDestinations = listOf(
@@ -67,11 +69,12 @@ fun VoenApp() {
                     navController.navigate(Routes.home) { popUpTo(Routes.onboarding) { inclusive = true } }
                 })
             }
-            composable(Routes.home) { HomeScreen(onOpenSearch = { navController.navigate(Routes.search) }, onOpenNotes = { navController.navigate(Routes.notes) }) }
+            composable(Routes.home) { HomeScreen(onOpenSearch = { navController.navigate(Routes.search) }, onOpenNotes = { navController.navigate(Routes.notes) }, onOpenContacts = { navController.navigate(Routes.contacts) }) }
             composable(Routes.sections) { SectionsScreen(onOpenArticle = { navController.navigate("article/$it") }) }
             composable(Routes.search) { SearchScreen(onOpenArticle = { navController.navigate("article/$it") }, onOpenNotes = { navController.navigate(Routes.notes) }, boardStore = boardStore) }
             composable(Routes.profile) { ProfileScreen(repository = repository, userStore = userStore, onOpenArticle = { navController.navigate("article/$it") }) }
             composable(Routes.notes) { NotesScreen() }
+            composable(Routes.contacts) { ContactsScreen() }
             composable(Routes.article) { entry ->
                 ArticleReaderScreen(
                     articleId = entry.arguments?.getString("articleId").orEmpty(),
