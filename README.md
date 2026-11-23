@@ -8,7 +8,7 @@ Android-приложение на базе UX и инструментов `pravo
 
 ## Источники
 
-- UX, экраны и инструменты: [`simaklawtsa`](https://github.com/simaklawyer/pravoboytsa)
+- UX, экраны и инструменты: [`pravoboytsa`](https://github.com/simaklawyer/pravoboytsa)
 - Android-инфраструктура и офлайн-подход: [`Pravoboitsa-app`](https://github.com/simaklawyer/Pravoboitsa-app)
 
 ## Целевой стек
