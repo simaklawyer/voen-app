@@ -14,12 +14,14 @@ data class ArticleMeta(
     val sectionId: String,
     val title: String,
     val summary: String,
-    val tags: List<String>
+    val tags: List<String>,
+    val body: String = "",
+    val sourceUrls: List<String> = emptyList()
 )
 
 data class Article(
     val meta: ArticleMeta,
-    val body: String = "Материал готовится к публикации. Следите за обновлениями каталога."
+    val body: String = meta.body.ifBlank { "Материал готовится к публикации. Следите за обновлениями каталога." }
 )
 
 data class NoteNode(

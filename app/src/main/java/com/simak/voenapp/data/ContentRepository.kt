@@ -14,7 +14,7 @@ class ContentRepository private constructor(
     fun articlesForSection(sectionId: String): List<ArticleMeta> = articles.filter { it.sectionId == sectionId }
 
     fun article(articleId: String): Article? = articles.firstOrNull { it.id == articleId }?.let { meta ->
-        Article(meta = meta, body = markdownBody(meta, relatedArticles(articleId, 1).firstOrNull()))
+        Article(meta = meta, body = meta.body.ifBlank { markdownBody(meta, relatedArticles(articleId, 1).firstOrNull()) })
     }
 
     fun relatedArticles(articleId: String, limit: Int = 4): List<ArticleMeta> {
@@ -113,7 +113,11 @@ class ContentRepository private constructor(
                     val array = item.optJSONArray("tags") ?: JSONArray()
                     for (tagIndex in 0 until array.length()) add(array.getString(tagIndex))
                 }
-                add(ArticleMeta(item.getString("id"), item.getString("updated"), item.getString("sectionId"), item.getString("title"), item.getString("summary"), tags))
+                val sourceUrls = buildList {
+                    val array = item.optJSONArray("sourceUrls") ?: JSONArray()
+                    for (sourceIndex in 0 until array.length()) add(array.getString(sourceIndex))
+                }
+                add(ArticleMeta(item.getString("id"), item.getString("updated"), item.getString("sectionId"), item.getString("title"), item.getString("summary"), tags, item.optString("body"), sourceUrls))
             }
         }
     }
