@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalUriHandler
 import com.simak.voenapp.data.ContentRepository
 import com.simak.voenapp.data.UserPreferencesStore
 import com.simak.voenapp.data.model.ArticleMeta
@@ -97,6 +98,9 @@ fun ArticleReaderScreen(
                 }
             }
         }
+        if (article.meta.sourceUrls.isNotEmpty()) {
+            item { SourcePanel(article.meta.updated, article.meta.sourceUrls) }
+        }
         items(parseMarkdown(article.body)) { block ->
             when (block) {
                 is ReaderBlock.Heading -> Text(block.text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
@@ -113,6 +117,36 @@ fun ArticleReaderScreen(
         }
         items(repository.relatedArticles(articleId), key = { it.id }) { related ->
             RelatedArticleCard(related, onClick = { onOpenArticle(related.id) })
+        }
+    }
+}
+
+@Composable
+private fun SourcePanel(updated: String, sourceUrls: List<String>) {
+    val uriHandler = LocalUriHandler.current
+    PremiumCard(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
+            SectionEyebrow("Первоисточники · проверено $updated")
+            Text(
+                "Ссылки приведены для самостоятельной проверки. Это справочный материал, а не юридическая консультация.",
+                style = MaterialTheme.typography.bodySmall,
+                color = VoenColors.onSurfaceVariant
+            )
+            sourceUrls.forEachIndexed { index, url ->
+                Text(
+                    text = "${index + 1}. $url",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { uriHandler.openUri(url) },
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        color = VoenColors.secondary,
+                        fontWeight = FontWeight.Medium
+                    )
+                )
+            }
         }
     }
 }
