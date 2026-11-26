@@ -6,12 +6,12 @@ import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -31,6 +31,7 @@ import com.simak.voenapp.ui.screens.PlaceholderScreen
 import com.simak.voenapp.ui.screens.ProfileScreen
 import com.simak.voenapp.ui.screens.SearchScreen
 import com.simak.voenapp.ui.screens.SectionsScreen
+import kotlinx.coroutines.launch
 
 private val bottomDestinations = listOf(
     BottomBarDestination(AppRoutes.home, "Главная", Icons.Outlined.Home),
@@ -46,19 +47,37 @@ fun VoenApp() {
     val repository = remember(context) { ContentRepository.fromAssets(context) }
     val userStore = remember(context) { UserPreferencesStore(context) }
     val boardStore = remember(context) { BoardStore(context) }
-    var hasCompletedOnboarding by rememberSaveable { mutableStateOf(false) }
-    val start = if (hasCompletedOnboarding) AppRoutes.home else AppRoutes.onboarding
+    val onboardingCompleted by userStore.onboardingCompleted.collectAsState(initial = false)
+    val coroutineScope = rememberCoroutineScope()
     val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
 
+    LaunchedEffect(onboardingCompleted, currentRoute) {
+        if (onboardingCompleted && currentRoute == AppRoutes.onboarding) {
+            navController.navigate(AppRoutes.home) {
+                popUpTo(AppRoutes.onboarding) { inclusive = true }
+            }
+        }
+    }
+
     androidx.compose.foundation.layout.Box(modifier = Modifier) {
-        NavHost(navController = navController, startDestination = start) {
+        NavHost(navController = navController, startDestination = AppRoutes.onboarding) {
             composable(AppRoutes.onboarding) {
                 OnboardingScreen(onContinue = {
-                    hasCompletedOnboarding = true
+                    coroutineScope.launch { userStore.markOnboardingCompleted() }
                     navController.navigate(AppRoutes.home) { popUpTo(AppRoutes.onboarding) { inclusive = true } }
                 })
             }
-            composable(AppRoutes.home) { HomeScreen(onOpenSearch = { navController.navigate(AppRoutes.search) }, onOpenNotes = { navController.navigate(AppRoutes.notes) }, onOpenContacts = { navController.navigate(AppRoutes.contacts) }) }
+            composable(AppRoutes.home) {
+                HomeScreen(
+                    onOpenSearch = { navController.navigate(AppRoutes.search) },
+                    onOpenNotes = { navController.navigate(AppRoutes.notes) },
+                    onOpenContacts = { navController.navigate(AppRoutes.contacts) },
+                    onOpenNavigator = { navController.navigate(AppRoutes.navigator) },
+                    onOpenCase = { navController.navigate(AppRoutes.case) },
+                    onOpenCalculations = { navController.navigate(AppRoutes.calculations) },
+                    onOpenDocuments = { navController.navigate(AppRoutes.documents) }
+                )
+            }
             composable(AppRoutes.sections) { SectionsScreen(onOpenArticle = { navController.navigate(AppRoutes.articlePath(it)) }) }
             composable(AppRoutes.search) { SearchScreen(onOpenArticle = { navController.navigate(AppRoutes.articlePath(it)) }, onOpenNotes = { navController.navigate(AppRoutes.notes) }, boardStore = boardStore) }
             composable(AppRoutes.profile) { ProfileScreen(repository = repository, userStore = userStore, onOpenArticle = { navController.navigate(AppRoutes.articlePath(it)) }) }
@@ -73,16 +92,22 @@ fun VoenApp() {
                     onOpenArticle = { navController.navigate(AppRoutes.articlePath(it)) }
                 )
             }
-            composable("navigator") { PlaceholderScreen("Навигатор", "Пошаговый маршрут по ситуации") }
-            composable("case") { PlaceholderScreen("Моё дело", "Стадии и заметки по вашему делу") }
-            composable("documents") { PlaceholderScreen("Документы", "Шаблоны и экспорт документов") }
-            composable("calc") { PlaceholderScreen("Расчёты", "Понятные расчёты по вашей ситуации") }
+            composable(AppRoutes.navigator) { PlaceholderScreen("Навигатор", "Пошаговый маршрут по ситуации") }
+            composable(AppRoutes.case) { PlaceholderScreen("Моё дело", "Стадии и заметки по вашему делу") }
+            composable(AppRoutes.documents) { PlaceholderScreen("Документы", "Шаблоны и экспорт документов") }
+            composable(AppRoutes.calculations) { PlaceholderScreen("Расчёты", "Понятные расчёты по вашей ситуации") }
         }
         if (currentRoute != AppRoutes.onboarding && currentRoute in bottomDestinations.map { it.route }) {
             VoenBottomBar(
                 destinations = bottomDestinations,
                 currentRoute = currentRoute,
-                onSelect = { route -> navController.navigate(route) { launchSingleTop = true; restoreState = true } }
+                onSelect = { route ->
+                    navController.navigate(route) {
+                        popUpTo(AppRoutes.home) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
+                }
             )
         }
     }

@@ -62,6 +62,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import java.util.UUID
 import kotlin.math.roundToInt
 
 @Composable
@@ -159,7 +160,7 @@ fun NotesScreen() {
             }
         }
         FloatingActionButton(onClick = {
-            val id = "note-${nodes.size + 1}"
+            val id = "note-${UUID.randomUUID()}"
             nodes.add(NoteNode(id, "Новая заметка", "Добавьте мысль", 80f + nodes.size * 18f, 300f, "purple"))
             selectedId = id
         }, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 22.dp, bottom = 92.dp), containerColor = MaterialTheme.colorScheme.primary) {

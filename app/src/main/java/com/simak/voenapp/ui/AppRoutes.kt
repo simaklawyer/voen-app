@@ -8,6 +8,10 @@ object AppRoutes {
     const val profile = "profile"
     const val notes = "notes"
     const val contacts = "contacts"
+    const val navigator = "navigator"
+    const val case = "case"
+    const val documents = "documents"
+    const val calculations = "calculations"
     const val article = "article/{articleId}"
 
     val bottomNavigation = listOf(home, sections, search, profile)

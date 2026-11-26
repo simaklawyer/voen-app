@@ -104,7 +104,15 @@ fun OnboardingScreen(onContinue: () -> Unit) {
 }
 
 @Composable
-fun HomeScreen(onOpenSearch: () -> Unit, onOpenNotes: () -> Unit, onOpenContacts: () -> Unit) {
+fun HomeScreen(
+    onOpenSearch: () -> Unit,
+    onOpenNotes: () -> Unit,
+    onOpenContacts: () -> Unit,
+    onOpenNavigator: () -> Unit,
+    onOpenCase: () -> Unit,
+    onOpenCalculations: () -> Unit,
+    onOpenDocuments: () -> Unit
+) {
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = 54.dp, end = 20.dp, bottom = 110.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
@@ -126,10 +134,10 @@ fun HomeScreen(onOpenSearch: () -> Unit, onOpenNotes: () -> Unit, onOpenContacts
             }
         }
         item { SectionEyebrow("Инструменты") }
-        item { ToolCard(Icons.Outlined.MenuBook, "Навигатор", "Пошаговый маршрут по ситуации", onClick = {}, entryDelayMillis = 60) }
-        item { ToolCard(Icons.Outlined.Gavel, "Моё дело", "Стадии, заметки и контроль действий", onClick = {}, entryDelayMillis = 120) }
-        item { ToolCard(Icons.Outlined.Calculate, "Расчёты", "Проверить выплаты и сроки", onClick = {}, entryDelayMillis = 180) }
-        item { ToolCard(Icons.Outlined.Description, "Документы", "Готовые шаблоны для вашей ситуации", onClick = {}, entryDelayMillis = 240) }
+        item { ToolCard(Icons.Outlined.MenuBook, "Навигатор", "Пошаговый маршрут по ситуации", onClick = onOpenNavigator, entryDelayMillis = 60) }
+        item { ToolCard(Icons.Outlined.Gavel, "Моё дело", "Стадии, заметки и контроль действий", onClick = onOpenCase, entryDelayMillis = 120) }
+        item { ToolCard(Icons.Outlined.Calculate, "Расчёты", "Проверить выплаты и сроки", onClick = onOpenCalculations, entryDelayMillis = 180) }
+        item { ToolCard(Icons.Outlined.Description, "Документы", "Готовые шаблоны для вашей ситуации", onClick = onOpenDocuments, entryDelayMillis = 240) }
         item { ToolCard(Icons.Outlined.Tune, "Заметки и схемы", "Соберите визуальный маршрут по делу", onClick = onOpenNotes, entryDelayMillis = 300) }
         item { ToolCard(Icons.Outlined.Gavel, "Связаться с компанией", "Сайт, email, Telegram и контакт юриста", onClick = onOpenContacts, entryDelayMillis = 360) }
         item {
@@ -186,7 +194,9 @@ fun SearchScreen(onOpenArticle: (String) -> Unit, onOpenNotes: () -> Unit, board
         item { SectionEyebrow(if (query.isBlank()) "Подсказки" else "Результаты · ${results.size}") }
         if (query.isBlank()) {
             items(listOf("выплаты при ранении", "как пройти ВВК", "рапорт на увольнение", "жильё для семьи")) { suggestion ->
-                PremiumCard(modifier = Modifier.fillMaxWidth()) { Text(suggestion, modifier = Modifier.padding(16.dp), color = VoenColors.onSurfaceVariant) }
+                PremiumCard(modifier = Modifier.fillMaxWidth().clickable { query = suggestion }) {
+                    Text(suggestion, modifier = Modifier.padding(16.dp), color = VoenColors.onSurfaceVariant)
+                }
             }
         } else {
             items(results, key = { it.id }) { article ->

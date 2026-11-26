@@ -61,7 +61,9 @@ fun ArticleReaderScreen(
     val readingState by userStore.state.collectAsState(initial = com.simak.voenapp.data.UserReadingState())
     val coroutineScope = rememberCoroutineScope()
     val isFavorite = articleId in readingState.favorites
-    LaunchedEffect(articleId) { userStore.recordRead(articleId) }
+    LaunchedEffect(articleId, article != null) {
+        if (article != null) userStore.recordRead(articleId)
+    }
     if (article == null) {
         Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             IconButton(onClick = onBack) { Icon(Icons.Outlined.ArrowBack, "Назад") }

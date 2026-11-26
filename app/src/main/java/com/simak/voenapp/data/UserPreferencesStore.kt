@@ -1,6 +1,7 @@
 package com.simak.voenapp.data
 
 import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -16,6 +17,10 @@ data class UserReadingState(
 )
 
 class UserPreferencesStore(private val context: Context) {
+    val onboardingCompleted: Flow<Boolean> = context.userPreferencesDataStore.data.map { preferences ->
+        preferences[ONBOARDING_COMPLETED_KEY] ?: false
+    }
+
     val state: Flow<UserReadingState> = context.userPreferencesDataStore.data.map { preferences ->
         UserReadingState(
             favorites = decodeIds(preferences[FAVORITES_KEY]).toSet(),
@@ -38,10 +43,17 @@ class UserPreferencesStore(private val context: Context) {
         }
     }
 
+    suspend fun markOnboardingCompleted() {
+        context.userPreferencesDataStore.edit { preferences ->
+            preferences[ONBOARDING_COMPLETED_KEY] = true
+        }
+    }
+
     companion object {
         private const val MAX_HISTORY = 30
         private val FAVORITES_KEY = stringPreferencesKey("favorite_article_ids")
         private val HISTORY_KEY = stringPreferencesKey("reading_history_ids")
+        private val ONBOARDING_COMPLETED_KEY = booleanPreferencesKey("onboarding_completed")
 
         private fun encodeIds(ids: List<String>): String = JSONArray(ids).toString()
 

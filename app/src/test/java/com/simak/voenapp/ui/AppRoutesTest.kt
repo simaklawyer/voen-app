@@ -38,6 +38,10 @@ class AppRoutesTest {
             AppRoutes.profile,
             AppRoutes.notes,
             AppRoutes.contacts,
+            AppRoutes.navigator,
+            AppRoutes.case,
+            AppRoutes.documents,
+            AppRoutes.calculations,
             AppRoutes.article
         )
         assertEquals(routes.size, routes.toSet().size)

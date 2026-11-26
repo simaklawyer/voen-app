@@ -45,7 +45,23 @@ class BoardStore(private val context: Context) {
             scale = preferences[SCALE_KEY] ?: 1f,
             panX = preferences[PAN_X_KEY] ?: 0f,
             panY = preferences[PAN_Y_KEY] ?: 0f
-        ).let { saved -> if (preferences[INITIALIZED_KEY] == true) saved else BoardSnapshot.defaults() }
+        ).let { saved ->
+            if (preferences[INITIALIZED_KEY] != true) {
+                BoardSnapshot.defaults()
+            } else {
+                val nodeIds = saved.nodes.map { it.id }.toSet()
+                saved.copy(
+                    edges = saved.edges
+                        .asSequence()
+                        .filter { it.from in nodeIds && it.to in nodeIds && it.from != it.to }
+                        .distinct()
+                        .toList(),
+                    scale = saved.scale.takeIf { it.isFinite() }?.coerceIn(0.55f, 2.4f) ?: 1f,
+                    panX = saved.panX.takeIf { it.isFinite() }?.coerceIn(-5000f, 5000f) ?: 0f,
+                    panY = saved.panY.takeIf { it.isFinite() }?.coerceIn(-5000f, 5000f) ?: 0f
+                )
+            }
+        }
     }
 
     suspend fun save(snapshot: BoardSnapshot) {
