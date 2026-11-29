@@ -97,7 +97,7 @@ fun NotesScreen() {
     }
 
     Box(Modifier.fillMaxSize().background(VoenColors.background)) {
-        Column(Modifier.fillMaxSize().padding(start = 20.dp, top = 54.dp, end = 20.dp)) {
+        Column(Modifier.fillMaxSize().padding(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 16.dp)) {
             SectionEyebrow("Рабочее поле")
             Text("Заметки и схемы", style = MaterialTheme.typography.headlineLarge)
             Text("Сохраняется локально на этом устройстве · карточек: ${nodes.size}/100", color = VoenColors.onSurfaceVariant, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp))
@@ -174,7 +174,7 @@ fun NotesScreen() {
                 nodes.add(NoteNode(id, "Новая заметка", "Добавьте мысль", 80f + nodes.size * 18f, 300f, "purple"))
                 selectedId = id
             }
-        }, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 22.dp, bottom = 92.dp), containerColor = MaterialTheme.colorScheme.primary) {
+        }, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 22.dp, bottom = 16.dp), containerColor = MaterialTheme.colorScheme.primary) {
             Icon(Icons.Outlined.Add, "Добавить заметку")
         }
         editingNode?.let { node ->
