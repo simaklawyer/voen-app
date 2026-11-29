@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -62,8 +63,11 @@ fun VoenApp() {
     androidx.compose.foundation.layout.Box(modifier = Modifier) {
         NavHost(navController = navController, startDestination = AppRoutes.onboarding) {
             composable(AppRoutes.onboarding) {
-                OnboardingScreen(onContinue = {
-                    coroutineScope.launch { userStore.markOnboardingCompleted() }
+                OnboardingScreen(onContinue = { role ->
+                    coroutineScope.launch {
+                        userStore.setRole(role)
+                        userStore.markOnboardingCompleted()
+                    }
                     navController.navigate(AppRoutes.home) { popUpTo(AppRoutes.onboarding) { inclusive = true } }
                 })
             }
@@ -99,6 +103,7 @@ fun VoenApp() {
         }
         if (currentRoute != AppRoutes.onboarding && currentRoute in bottomDestinations.map { it.route }) {
             VoenBottomBar(
+                modifier = Modifier.align(Alignment.BottomCenter),
                 destinations = bottomDestinations,
                 currentRoute = currentRoute,
                 onSelect = { route ->
