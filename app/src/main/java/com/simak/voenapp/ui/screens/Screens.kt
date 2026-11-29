@@ -202,7 +202,8 @@ fun SectionsScreen(onOpenArticle: (String) -> Unit) {
 
 @Composable
 fun SearchScreen(onOpenArticle: (String) -> Unit, onOpenNotes: () -> Unit, boardStore: BoardStore) {
-    val repository = remember(LocalContext.current) { ContentRepository.fromAssets(LocalContext.current) }
+    val context = LocalContext.current
+    val repository = remember(context) { ContentRepository.fromAssets(context) }
     val board by boardStore.snapshots.collectAsState(initial = BoardSnapshot.defaults())
     var query by rememberSaveable { mutableStateOf("") }
     val results = remember(query, repository) { repository.search(query) }
