@@ -5,6 +5,13 @@ import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -61,8 +68,23 @@ fun VoenApp() {
         }
     }
 
-    androidx.compose.foundation.layout.Box(modifier = Modifier) {
-        NavHost(navController = navController, startDestination = AppRoutes.onboarding) {
+    val showBottomBar = bottomDestinations.any { it.route == currentRoute }
+
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background,
+        contentColor = MaterialTheme.colorScheme.onBackground
+    ) {
+        androidx.compose.foundation.layout.Box(
+            modifier = Modifier.fillMaxSize().statusBarsPadding()
+        ) {
+        NavHost(
+            navController = navController,
+            startDestination = AppRoutes.onboarding,
+            modifier = Modifier.fillMaxSize()
+                .navigationBarsPadding()
+                .padding(bottom = if (showBottomBar) 80.dp else 0.dp)
+        ) {
             composable(AppRoutes.onboarding) {
                 OnboardingScreen(onContinue = { role ->
                     coroutineScope.launch {
@@ -103,7 +125,7 @@ fun VoenApp() {
             composable(AppRoutes.documents) { PlaceholderScreen("Документы", "Шаблоны и экспорт документов") }
             composable(AppRoutes.calculations) { PlaceholderScreen("Расчёты", "Понятные расчёты по вашей ситуации") }
         }
-        if (currentRoute != AppRoutes.onboarding && currentRoute in bottomDestinations.map { it.route }) {
+        if (showBottomBar) {
             VoenBottomBar(
                 modifier = Modifier.align(Alignment.BottomCenter),
                 destinations = bottomDestinations,
@@ -116,6 +138,7 @@ fun VoenApp() {
                     }
                 }
             )
+        }
         }
     }
 }
