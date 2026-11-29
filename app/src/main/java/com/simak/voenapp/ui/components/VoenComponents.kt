@@ -3,13 +3,14 @@ package com.simak.voenapp.ui.components
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.core.animateColorAsState
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,7 +46,7 @@ fun SectionEyebrow(text: String) {
 }
 
 @Composable
-fun PremiumCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun PremiumCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Card(
         modifier = modifier,
         shape = RoundedCornerShape(22.dp),
@@ -63,7 +64,7 @@ fun ToolCard(icon: ImageVector, title: String, description: String, onClick: () 
         delay(entryDelayMillis.toLong())
         appeared = true
     }
-    AnimatedVisibility(visible = appeared, enter = fadeIn(animationSpec = VoenMotion.enter) + slideInVertically(initialOffsetY = { it / 3 }, animationSpec = VoenMotion.enter)) {
+    AnimatedVisibility(visible = appeared, enter = fadeIn(animationSpec = VoenMotion.enter) + slideInVertically(initialOffsetY = { it / 3 })) {
         androidx.compose.material3.Surface(
             onClick = onClick,
             shape = RoundedCornerShape(20.dp),
