@@ -20,9 +20,17 @@
 - Unit-тесты маршрутов проверяют стабильность контактов, article path и уникальность всех основных маршрутов.
 - Unit-тесты каталога проверяют структуру контента, источники, дисклеймеры и тематический поиск.
 
-## Ограничение текущей среды
+## Ограничение локальной среды
 
-Полная APK-сборка и запуск Gradle-тестов в Sandbox невозможны: в среде отсутствуют Android SDK, Gradle и `gradlew`. Поэтому перед релизом нужно прогнать `./gradlew test` и `./gradlew assembleDebug` на машине с Android SDK.
+В текущей локальной среде отсутствуют Android SDK и Gradle Wrapper, поэтому локальный запуск Gradle не подтверждён. При этом проверка в GitHub Actions выполняется на runner с JDK 17 и Gradle 8.9.
+
+## Подтверждённая CI-сборка — 2026-11-29
+
+- GitHub Actions run #43, commit `9d9e98ad3943a5886bb86bcbd87da01c77252b6b`: `testDebugUnitTest` — success (13 тестов).
+- `assembleDebug` — success; артефакт `voen-app-debug` загружен.
+- APK извлечён из артефакта и проверен на целостность ZIP-контейнера.
+- SHA-256 APK: `a537b5a9e262b58efd9cd41be6257618e923b7de7dd1d3b65fcd1718f1a1d2b1`.
+- Для JVM-тестов подключён `org.json:json:20260814` с областью `testImplementation`; зависимость не входит в runtime APK.
 
 ## Приоритеты дальнейшего развития
 
