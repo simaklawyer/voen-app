@@ -105,6 +105,7 @@ fun OnboardingScreen(onContinue: (String) -> Unit) {
 @Composable
 fun HomeScreen(
     onOpenSearch: () -> Unit,
+    onOpenProfile: () -> Unit,
     onOpenNotes: () -> Unit,
     onOpenContacts: () -> Unit,
     onOpenNavigator: () -> Unit,
@@ -120,7 +121,7 @@ fun HomeScreen(
                     Text("Разберёмся вместе.", style = androidx.compose.material3.MaterialTheme.typography.headlineLarge)
                     Text("Выберите путь или найдите нужный материал.", style = androidx.compose.material3.MaterialTheme.typography.bodyMedium, color = VoenColors.onSurfaceVariant)
                 }
-                Surface(shape = RoundedCornerShape(14.dp), color = VoenColors.surfaceVariant) { Icon(Icons.Outlined.FavoriteBorder, contentDescription = "Избранное", tint = VoenColors.secondary, modifier = Modifier.padding(12.dp).size(23.dp)) }
+                Surface(onClick = onOpenProfile, shape = RoundedCornerShape(14.dp), color = VoenColors.surfaceVariant) { Icon(Icons.Outlined.FavoriteBorder, contentDescription = "Открыть профиль и избранное", tint = VoenColors.secondary, modifier = Modifier.padding(12.dp).size(23.dp)) }
             }
         }
         item {
@@ -134,9 +135,9 @@ fun HomeScreen(
         }
         item { SectionEyebrow("Инструменты") }
         item { ToolCard(Icons.Outlined.MenuBook, "Навигатор", "Пошаговый маршрут по ситуации", onClick = onOpenNavigator, entryDelayMillis = 60) }
-        item { ToolCard(Icons.Outlined.Gavel, "Моё дело", "Стадии, заметки и контроль действий", onClick = onOpenCase, entryDelayMillis = 120) }
-        item { ToolCard(Icons.Outlined.Calculate, "Расчёты", "Проверить выплаты и сроки", onClick = onOpenCalculations, entryDelayMillis = 180) }
-        item { ToolCard(Icons.Outlined.Description, "Документы", "Готовые шаблоны для вашей ситуации", onClick = onOpenDocuments, entryDelayMillis = 240) }
+        item { ToolCard(Icons.Outlined.Gavel, "Моё дело", "Карточка дела и контроль стадий — в разработке", onClick = onOpenCase, entryDelayMillis = 120) }
+        item { ToolCard(Icons.Outlined.Calculate, "Расчёты", "Проверка выплат и сроков — в разработке", onClick = onOpenCalculations, entryDelayMillis = 180) }
+        item { ToolCard(Icons.Outlined.Description, "Документы", "Шаблоны и экспорт — в разработке", onClick = onOpenDocuments, entryDelayMillis = 240) }
         item { ToolCard(Icons.Outlined.Tune, "Заметки и схемы", "Соберите визуальный маршрут по делу", onClick = onOpenNotes, entryDelayMillis = 300) }
         item { ToolCard(Icons.Outlined.Gavel, "Связаться с компанией", "Сайт, email, Telegram и контакт юриста", onClick = onOpenContacts, entryDelayMillis = 360) }
         item {
