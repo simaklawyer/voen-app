@@ -80,7 +80,7 @@ fun ArticleReaderScreen(
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack) { Icon(Icons.Outlined.ArrowBack, "Назад") }
-                SectionEyebrow("Материал · ${article.meta.updated}")
+                SectionEyebrow("Запись · ${article.meta.updated}")
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = { coroutineScope.launch { userStore.toggleFavorite(articleId) } }) {
                     Icon(if (isFavorite) Icons.Outlined.Bookmark else Icons.Outlined.BookmarkBorder, if (isFavorite) "Убрать из избранного" else "Сохранить")
@@ -99,6 +99,13 @@ fun ArticleReaderScreen(
                     }
                 }
             }
+        }
+        item {
+            Text(
+                "Дата относится к обновлению записи каталога и не подтверждает повторную проверку действующих норм права.",
+                style = MaterialTheme.typography.bodySmall,
+                color = VoenColors.onSurfaceVariant
+            )
         }
         if (article.meta.sourceUrls.isNotEmpty()) {
             item { SourcePanel(article.meta.updated, article.meta.sourceUrls) }
@@ -142,6 +149,26 @@ fun ArticleReaderScreen(
                         )
                         ReaderText(block.text, onOpenArticle, Modifier.weight(1f))
                     }
+                }
+            }
+        }
+        if (
+            !article.body.contains("не является юридической консультацией", ignoreCase = true) &&
+            !article.body.contains("материал справочный", ignoreCase = true) &&
+            !article.body.contains("справочная информация", ignoreCase = true)
+        ) {
+            item {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant
+                ) {
+                    Text(
+                        "Материал носит справочный характер и не является юридической консультацией. Перед действиями проверьте актуальную редакцию закона, ведомственные правила и документы по своей ситуации.",
+                        modifier = Modifier.padding(16.dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         }
