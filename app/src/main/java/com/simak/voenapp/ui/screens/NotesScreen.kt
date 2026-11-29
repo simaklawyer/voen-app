@@ -99,7 +99,13 @@ fun NotesScreen() {
         Column(Modifier.fillMaxSize().padding(start = 20.dp, top = 54.dp, end = 20.dp)) {
             SectionEyebrow("Рабочее поле")
             Text("Заметки и схемы", style = MaterialTheme.typography.headlineLarge)
-            Text("Сохраняется автоматически на этом устройстве", color = VoenColors.onSurfaceVariant, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp))
+            Text("Сохраняется локально на этом устройстве", color = VoenColors.onSurfaceVariant, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp))
+            Text(
+                "Не вносите сведения, составляющие государственную или служебную тайну, и избыточные персональные данные.",
+                color = MaterialTheme.colorScheme.error,
+                fontSize = 12.sp,
+                modifier = Modifier.padding(top = 6.dp)
+            )
             Surface(
                 modifier = Modifier.fillMaxSize().padding(top = 18.dp),
                 shape = RoundedCornerShape(26.dp),
