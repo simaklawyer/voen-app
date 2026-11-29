@@ -45,6 +45,29 @@ class ContentCatalogTest {
     }
 
     @Test
+    fun everyCatalogArticleHasFullTextAndImportedBodiesKeepTheirOrigin() {
+        val articles = JSONArray(root.resolve("articles.json").toFile().readText())
+        val missingBodies = mutableListOf<String>()
+        val importedBodies = mutableListOf<String>()
+
+        for (index in 0 until articles.length()) {
+            val article = articles.getJSONObject(index)
+            val id = article.getString("id")
+            val body = article.optString("body")
+            if (body.isBlank()) missingBodies += id
+            if (article.optString("contentOrigin").isNotBlank()) {
+                importedBodies += id
+                assertTrue(article.getString("contentOrigin").startsWith("pravoboytsa/"))
+                assertTrue(body.length >= 500, "Imported article is unexpectedly short: $id")
+            }
+        }
+
+        assertTrue(missingBodies.isEmpty(), "Articles without full text: $missingBodies")
+        assertEquals(66, articles.length())
+        assertEquals(51, importedBodies.size)
+    }
+
+    @Test
     fun newThemes_areSearchableByTitleAndTags() {
         val articles = JSONArray(root.resolve("articles.json").toFile().readText())
         val haystack = buildString {
