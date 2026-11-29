@@ -274,7 +274,7 @@ fun SectionsScreen(onOpenArticle: (String) -> Unit) {
     val context = LocalContext.current
     val repository = remember(context) { ContentRepository.fromAssets(context) }
     var expandedSectionId by rememberSaveable { mutableStateOf<String?>(null) }
-    LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = 54.dp, end = 20.dp, bottom = 110.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { SectionEyebrow("База знаний") }
         item { Text("Разделы", style = androidx.compose.material3.MaterialTheme.typography.headlineLarge) }
         item { Text("Выберите тему, чтобы быстро перейти к нужным материалам.", color = VoenColors.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 8.dp)) }
@@ -329,7 +329,7 @@ fun SearchScreen(onOpenArticle: (String) -> Unit, onOpenNotes: () -> Unit, board
         val normalized = query.lowercase().replace('ё', 'е')
         if (normalized.isBlank()) emptyList() else board.nodes.filter { "${it.title} ${it.text}".lowercase().replace('ё', 'е').contains(normalized) }
     }
-    LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = 54.dp, end = 20.dp, bottom = 110.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { SectionEyebrow("Поиск по базе") }
         item { Text("Найдём нужное", style = androidx.compose.material3.MaterialTheme.typography.headlineLarge) }
         item {
@@ -376,7 +376,7 @@ fun ProfileScreen(repository: ContentRepository, userStore: UserPreferencesStore
     val role by userStore.role.collectAsState(initial = "Военнослужащий")
     val favoriteArticles = state.favorites.mapNotNull(repository::article).map { it.meta }
     val historyArticles = state.history.mapNotNull(repository::article).map { it.meta }
-    LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = 54.dp, end = 20.dp, bottom = 110.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { SectionEyebrow("Ваш профиль") }
         item { Text("Профиль", style = androidx.compose.material3.MaterialTheme.typography.headlineLarge) }
         item { PremiumCard(modifier = Modifier.fillMaxWidth()) { Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { Text(role, style = androidx.compose.material3.MaterialTheme.typography.titleLarge); Text("${favoriteArticles.size} избранных · ${historyArticles.size} в истории чтения", color = VoenColors.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium) } } }
