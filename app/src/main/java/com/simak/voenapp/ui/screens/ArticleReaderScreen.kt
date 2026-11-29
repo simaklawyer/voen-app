@@ -103,14 +103,34 @@ fun ArticleReaderScreen(
         if (article.meta.sourceUrls.isNotEmpty()) {
             item { SourcePanel(article.meta.updated, article.meta.sourceUrls) }
         }
-        items(parseMarkdown(article.body)) { block ->
-            when (block) {
-                is ReaderBlock.Heading -> Text(block.text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
-                is ReaderBlock.Bullet -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("•", color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.titleMedium)
-                    ReaderText(block.text, onOpenArticle, Modifier.weight(1f))
+        if (article.body.isBlank()) {
+            item {
+                PremiumCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SectionEyebrow("Материал готовится")
+                        Text(
+                            "Сейчас доступно краткое описание темы. Полная инструкция с порядком действий и проверенными нормативными источниками ещё не опубликована.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = VoenColors.onSurfaceVariant
+                        )
+                        Text(
+                            "Не используйте эту страницу как самостоятельную юридическую инструкцию.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
                 }
-                is ReaderBlock.Paragraph -> ReaderText(block.text, onOpenArticle)
+            }
+        } else {
+            items(parseMarkdown(article.body)) { block ->
+                when (block) {
+                    is ReaderBlock.Heading -> Text(block.text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
+                    is ReaderBlock.Bullet -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("•", color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.titleMedium)
+                        ReaderText(block.text, onOpenArticle, Modifier.weight(1f))
+                    }
+                    is ReaderBlock.Paragraph -> ReaderText(block.text, onOpenArticle)
+                }
             }
         }
         item {
@@ -131,9 +151,9 @@ private fun SourcePanel(updated: String, sourceUrls: List<String>) {
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
-            SectionEyebrow("Первоисточники · проверено $updated")
+            SectionEyebrow("Первоисточники")
             Text(
-                "Ссылки приведены для самостоятельной проверки. Это справочный материал, а не юридическая консультация.",
+                "Дата обновления записи: $updated. Ссылки приведены для самостоятельной проверки; дата обновления не означает, что нормы права были повторно проверены на эту дату.",
                 style = MaterialTheme.typography.bodySmall,
                 color = VoenColors.onSurfaceVariant
             )
