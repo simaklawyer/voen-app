@@ -3,7 +3,6 @@ package com.simak.voenapp.ui.components
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -24,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -89,20 +88,36 @@ fun ToolCard(icon: ImageVector, title: String, description: String, onClick: () 
 
 @Composable
 fun VoenBottomBar(destinations: List<BottomBarDestination>, currentRoute: String?, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
-    NavigationBar(modifier = modifier.navigationBarsPadding(), containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.98f), tonalElevation = 0.dp) {
+    NavigationBar(
+        modifier = modifier,
+        containerColor = MaterialTheme.colorScheme.surface,
+        tonalElevation = 4.dp
+    ) {
         destinations.forEach { destination ->
             val selected = currentRoute == destination.route
-            val indicatorColor by animateColorAsState(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface, label = "nav-indicator")
-            val iconScale by animateFloatAsState(if (selected) 1.08f else 1f, animationSpec = VoenMotion.selected, label = "nav-icon-scale")
+            val iconScale by animateFloatAsState(
+                if (selected) 1.08f else 1f,
+                animationSpec = VoenMotion.selected,
+                label = "nav-icon-scale"
+            )
             NavigationBarItem(
                 selected = selected,
                 onClick = { onSelect(destination.route) },
                 icon = {
-                    Box(modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(indicatorColor).padding(horizontal = 14.dp, vertical = 5.dp)) {
-                        Icon(destination.icon, contentDescription = destination.label, modifier = Modifier.graphicsLayer(scaleX = iconScale, scaleY = iconScale), tint = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                    Icon(
+                        destination.icon,
+                        contentDescription = destination.label,
+                        modifier = Modifier.graphicsLayer(scaleX = iconScale, scaleY = iconScale)
+                    )
                 },
-                label = { Text(destination.label) }
+                label = { Text(destination.label) },
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             )
         }
     }
