@@ -189,6 +189,7 @@ fun SectionsScreen(onOpenArticle: (String) -> Unit) {
                                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                     Text(article.title, style = androidx.compose.material3.MaterialTheme.typography.titleSmall)
                                     Text(article.summary, color = VoenColors.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.bodySmall, maxLines = 2)
+                                    Text(if (article.body.isBlank()) "Краткая карточка · полный материал готовится" else "Полный материал", color = VoenColors.secondary, style = androidx.compose.material3.MaterialTheme.typography.labelSmall)
                                 }
                                 Icon(Icons.Outlined.NorthEast, contentDescription = "Открыть материал", tint = VoenColors.secondary, modifier = Modifier.size(16.dp))
                             }
@@ -231,6 +232,7 @@ fun SearchScreen(onOpenArticle: (String) -> Unit, onOpenNotes: () -> Unit, board
                         Text(article.title, style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
                         Text(article.summary, color = VoenColors.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium)
                         Text("${article.tags.joinToString(" · ")}  ·  ${article.updated}", color = VoenColors.secondary, style = androidx.compose.material3.MaterialTheme.typography.labelSmall)
+                        Text(if (article.body.isBlank()) "Полный текст готовится" else "Есть полный текст", color = VoenColors.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.labelSmall)
                     }
                 }
             }
