@@ -87,8 +87,8 @@ fun ToolCard(icon: ImageVector, title: String, description: String, onClick: () 
 }
 
 @Composable
-fun VoenBottomBar(destinations: List<BottomBarDestination>, currentRoute: String?, onSelect: (String) -> Unit) {
-    NavigationBar(modifier = Modifier.navigationBarsPadding(), containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.98f), tonalElevation = 0.dp) {
+fun VoenBottomBar(destinations: List<BottomBarDestination>, currentRoute: String?, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
+    NavigationBar(modifier = modifier.navigationBarsPadding(), containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.98f), tonalElevation = 0.dp) {
         destinations.forEach { destination ->
             val selected = currentRoute == destination.route
             val indicatorColor by animateColorAsState(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface, label = "nav-indicator")
