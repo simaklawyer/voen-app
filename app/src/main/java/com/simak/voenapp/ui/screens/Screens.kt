@@ -22,7 +22,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.foundation.animateContentSize
+import androidx.compose.animation.animateContentSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.Description
@@ -153,7 +153,8 @@ fun HomeScreen(
 
 @Composable
 fun SectionsScreen(onOpenArticle: (String) -> Unit) {
-    val repository = remember(LocalContext.current) { ContentRepository.fromAssets(LocalContext.current) }
+    val context = LocalContext.current
+    val repository = remember(context) { ContentRepository.fromAssets(context) }
     var expandedSectionId by rememberSaveable { mutableStateOf<String?>(null) }
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = 54.dp, end = 20.dp, bottom = 110.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { SectionEyebrow("База знаний") }
