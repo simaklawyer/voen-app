@@ -99,6 +99,7 @@ fun NavigatorScreen(repository: ContentRepository, onOpenArticle: (String) -> Un
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(article.title, style = MaterialTheme.typography.titleMedium)
                             Text(article.summary, color = VoenColors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                            Text(if (article.body.isBlank()) "Краткая карточка · полный материал готовится" else "Полный материал", color = VoenColors.secondary, style = MaterialTheme.typography.labelSmall)
                         }
                     }
                 }
