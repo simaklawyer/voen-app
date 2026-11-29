@@ -24,7 +24,7 @@ class ContentRepository private constructor(
             .map { candidate ->
                 val sharedTags = source.tags.count { it in candidate.tags }
                 val sameSection = if (source.sectionId == candidate.sectionId) 2 else 0
-                candidate to sharedTags + sameSection
+                candidate to (sharedTags + sameSection)
             }
             .filter { it.second > 0 }
             .sortedByDescending { it.second }
@@ -40,8 +40,8 @@ class ContentRepository private constructor(
             val title = normalize(article.title)
             val summary = normalize(article.summary)
             val tags = article.tags.joinToString(" ").let(::normalize)
-            val score = queryTokens.sumOf { token ->
-                when {
+            val score = queryTokens.fold(0) { total, token ->
+                total + when {
                     title.contains(token) -> 3
                     summary.contains(token) || tags.contains(token) -> 1
                     else -> 0
