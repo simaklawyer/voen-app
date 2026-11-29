@@ -75,6 +75,7 @@ fun VoenApp() {
             composable(AppRoutes.home) {
                 HomeScreen(
                     onOpenSearch = { navController.navigate(AppRoutes.search) },
+                    onOpenProfile = { navController.navigate(AppRoutes.profile) },
                     onOpenNotes = { navController.navigate(AppRoutes.notes) },
                     onOpenContacts = { navController.navigate(AppRoutes.contacts) },
                     onOpenNavigator = { navController.navigate(AppRoutes.navigator) },
