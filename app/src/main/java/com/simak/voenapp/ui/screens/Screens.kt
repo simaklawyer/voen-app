@@ -39,7 +39,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -260,16 +259,16 @@ fun ProfileScreen(repository: ContentRepository, userStore: UserPreferencesStore
         item { Text("Профиль", style = androidx.compose.material3.MaterialTheme.typography.headlineLarge) }
         item { PremiumCard(modifier = Modifier.fillMaxWidth()) { Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { Text(role, style = androidx.compose.material3.MaterialTheme.typography.titleLarge); Text("${favoriteArticles.size} избранных · ${historyArticles.size} в истории чтения", color = VoenColors.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium) } } }
         item { SectionEyebrow("Сохранённое") }
-        item { ToolCard(Icons.Outlined.Bookmark, "Избранное", "${favoriteArticles.size} сохранённых материалов", onClick = {}) }
+        item { SectionEyebrow("Избранное · ${favoriteArticles.size}") }
         items(favoriteArticles, key = { "favorite-${it.id}" }) { article ->
             SavedArticleCard(article, "Избранное", onOpenArticle)
         }
         item { SectionEyebrow("Недавно читали") }
-        item { ToolCard(Icons.Outlined.History, "История чтения", "Последние открытые материалы", onClick = {}) }
+        item { SectionEyebrow("История чтения · ${historyArticles.size}") }
         items(historyArticles, key = { "history-${it.id}" }) { article ->
             SavedArticleCard(article, "История", onOpenArticle)
         }
-        item { ToolCard(Icons.Outlined.Tune, "Настройки", "Тема, уведомления и приватность", onClick = {}) }
+
     }
 }
 
@@ -290,6 +289,6 @@ fun PlaceholderScreen(title: String, subtitle: String) {
         SectionEyebrow("Скоро")
         Text(title, style = androidx.compose.material3.MaterialTheme.typography.headlineLarge)
         Text(subtitle, color = VoenColors.onSurfaceVariant)
-        OutlinedButton(onClick = {}, modifier = Modifier.padding(top = 14.dp)) { Text("Раздел в разработке") }
+        Text("Функциональность этого раздела пока не реализована.", color = VoenColors.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
     }
 }
