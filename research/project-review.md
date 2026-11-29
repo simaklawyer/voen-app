@@ -24,13 +24,15 @@
 
 В текущей локальной среде отсутствуют Android SDK и Gradle Wrapper, поэтому локальный запуск Gradle не подтверждён. При этом проверка в GitHub Actions выполняется на runner с JDK 17 и Gradle 8.9.
 
-## Подтверждённая CI-сборка — 2026-11-29
+## Подтверждённая CI-сборка — 2026-11-30
 
-- GitHub Actions run #43, commit `9d9e98ad3943a5886bb86bcbd87da01c77252b6b`: `testDebugUnitTest` — success (13 тестов).
+- GitHub Actions run #65, commit `f2a5b342fde6bdaf26485a397385be1e3b2062a7`: `testDebugUnitTest` — success.
 - `assembleDebug` — success; артефакт `voen-app-debug` загружен.
 - APK извлечён из артефакта и проверен на целостность ZIP-контейнера.
-- SHA-256 APK: `a537b5a9e262b58efd9cd41be6257618e923b7de7dd1d3b65fcd1718f1a1d2b1`.
+- SHA-256 APK: `5f442790d441e5d305cdbbdffbc2933e0e1efc42f3799f1e513b41b2983a3c9e`.
 - Для JVM-тестов подключён `org.json:json:20260814` с областью `testImplementation`; зависимость не входит в runtime APK.
+- В тесты добавлена защита от пустых тел статей: весь каталог должен содержать 66 материалов и 51 импортированный источник.
+- Предупреждение в Reader показывается, если в тексте нет явной формулировки об отсутствии юридической консультации.
 
 ## Приоритеты дальнейшего развития
 
