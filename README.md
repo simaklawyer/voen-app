@@ -8,6 +8,8 @@ Android-приложение на базе UX и инструментов `pravo
 
 Автоматическая проверка выполняется через GitHub Actions: JDK 17, Gradle 8.9, unit-тесты и `assembleDebug`. В репозитории пока нет Gradle Wrapper; локальная сборка требует установленного Gradle 8.9 и Android SDK.
 
+Последняя подтверждённая проверка: GitHub Actions run #43, commit `9d9e98ad3943a5886bb86bcbd87da01c77252b6b` — 13 unit-тестов пройдены, `assembleDebug` и загрузка артефакта `voen-app-debug` завершились успешно. Debug APK можно получить из Artifacts этого запуска. SHA-256 APK: `a537b5a9e262b58efd9cd41be6257618e923b7de7dd1d3b65fcd1718f1a1d2b1`. Это отладочная сборка, не release-сборка для публикации.
+
 Анимации реализуются нативно через Compose Animation API: spring selected states, cubic-bezier transitions, stagger-появление карточек, ambient gradient и плавные состояния поиска. anime.js, tldraw и SwiftUI-компоненты не подключаются как runtime-зависимости.
 
 ## Локальные данные и приватность
