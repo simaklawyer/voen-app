@@ -25,7 +25,7 @@ class ContentCatalogTest {
 
     @Test
     fun newArticles_haveOriginalBodyDisclaimerAndSources() {
-        val articles = JSONArray(Files.readString(root.resolve("articles.json")))
+        val articles = JSONArray(root.resolve("articles.json").toFile().readText())
         val newIds = listOf(
             "money-12", "money-13", "health-9", "health-10", "service-11", "service-12",
             "housing-4", "housing-5", "housing-6", "family-6", "family-7", "benefits-3",
@@ -46,7 +46,7 @@ class ContentCatalogTest {
 
     @Test
     fun newThemes_areSearchableByTitleAndTags() {
-        val articles = JSONArray(Files.readString(root.resolve("articles.json")))
+        val articles = JSONArray(root.resolve("articles.json").toFile().readText())
         val haystack = buildString {
             for (index in 0 until articles.length()) {
                 val article = articles.getJSONObject(index)
