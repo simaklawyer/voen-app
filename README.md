@@ -8,9 +8,9 @@ Android-приложение на базе UX и инструментов `pravo
 
 Автоматическая проверка выполняется через GitHub Actions: JDK 17, Gradle 8.9, unit-тесты и `assembleDebug`. В репозитории пока нет Gradle Wrapper; локальная сборка требует установленного Gradle 8.9 и Android SDK.
 
-Последняя подтверждённая проверка: GitHub Actions run #43, commit `9d9e98ad3943a5886bb86bcbd87da01c77252b6b` — 13 unit-тестов пройдены, `assembleDebug` и загрузка артефакта `voen-app-debug` завершились успешно. Debug APK можно получить из Artifacts этого запуска. SHA-256 APK: `a537b5a9e262b58efd9cd41be6257618e923b7de7dd1d3b65fcd1718f1a1d2b1`. Это отладочная сборка, не release-сборка для публикации.
+Последняя подтверждённая проверка: GitHub Actions run #65, commit `f2a5b342fde6bdaf26485a397385be1e3b2062a7` — unit-тесты, `assembleDebug` и загрузка артефакта `voen-app-debug` завершились успешно. Артефакт доступен в [Actions run #65](https://github.com/simaklawyer/voen-app/actions/runs/46319758457). SHA-256 извлечённого APK: `5f442790d441e5d305cdbbdffbc2933e0e1efc42f3799f1e513b41b2983a3c9e`. Это отладочная сборка, не release-сборка для публикации.
 
-Каталог статей восстановлен по исходным материалам: все 66 карточек имеют полный текст, включая 51 перенесённую статью из `pravoboytsa`. Источники и решения по контенту описаны в `research/ui-content-remediation-2026-11-30.md`. Скриншотные исправления onboarding, контраста, safe insets и нижней навигации находятся в текущем remediation PR; их проверка выполняется новым CI после изменений.
+Каталог статей восстановлен по исходным материалам: все 66 карточек имеют полный текст, включая 51 перенесённую статью из `pravoboytsa`. Источники и решения по контенту описаны в `research/ui-content-remediation-2026-11-30.md`. Исправления onboarding, контраста, системных отступов, нижней навигации и форматирования статей проверены в CI run #65.
 
 Анимации реализуются нативно через Compose Animation API: spring selected states, cubic-bezier transitions, stagger-появление карточек, ambient gradient и плавные состояния поиска. anime.js, tldraw и SwiftUI-компоненты не подключаются как runtime-зависимости.
 
