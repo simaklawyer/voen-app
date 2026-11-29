@@ -1,16 +1,17 @@
 name: Android CI
 
 on:
-  push:
-    branches:
-      - main
-      - "fix/**"
   pull_request:
     branches:
       - main
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: android-ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   verify:
