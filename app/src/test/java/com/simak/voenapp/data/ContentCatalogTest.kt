@@ -8,7 +8,7 @@ import kotlin.test.assertTrue
 import org.json.JSONArray
 
 class ContentCatalogTest {
-    private val root = Path.of("app/src/main/assets/content")
+    private val root = Path.of("src/main/assets/content")
 
     @Test
     fun catalog_hasUniqueIdsAndKnownSections() {
