@@ -68,7 +68,7 @@ import com.simak.voenapp.ui.components.ToolCard
 import com.simak.voenapp.ui.theme.VoenColors
 
 @Composable
-fun OnboardingScreen(onContinue: () -> Unit) {
+fun OnboardingScreen(onContinue: (String) -> Unit) {
     var selectedRole by rememberSaveable { mutableStateOf("Военнослужащий") }
     val ambient = rememberInfiniteTransition(label = "onboarding-ambient")
     val glow by ambient.animateFloat(initialValue = 0.72f, targetValue = 1f, animationSpec = infiniteRepeatable(tween(2200), RepeatMode.Reverse), label = "onboarding-glow")
@@ -92,7 +92,7 @@ fun OnboardingScreen(onContinue: () -> Unit) {
                     FilterChip(selected = selectedRole == role, onClick = { selectedRole = role }, label = { Text(role) }, modifier = Modifier.fillMaxWidth())
                 }
                 Spacer(Modifier.height(4.dp))
-                Button(onClick = onContinue, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp), colors = ButtonDefaults.buttonColors(containerColor = VoenColors.primary)) {
+                Button(onClick = { onContinue(selectedRole) }, modifier = Modifier.fillMaxWidth().height(54.dp), shape = RoundedCornerShape(16.dp), colors = ButtonDefaults.buttonColors(containerColor = VoenColors.primary)) {
                     Text("Открыть навигатор")
                     Spacer(Modifier.width(8.dp))
                     Icon(Icons.Outlined.NorthEast, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -155,20 +155,44 @@ fun HomeScreen(
 @Composable
 fun SectionsScreen(onOpenArticle: (String) -> Unit) {
     val repository = remember(LocalContext.current) { ContentRepository.fromAssets(LocalContext.current) }
+    var expandedSectionId by rememberSaveable { mutableStateOf<String?>(null) }
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = 54.dp, end = 20.dp, bottom = 110.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { SectionEyebrow("База знаний") }
         item { Text("Разделы", style = androidx.compose.material3.MaterialTheme.typography.headlineLarge) }
         item { Text("Выберите тему, чтобы быстро перейти к нужным материалам.", color = VoenColors.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 8.dp)) }
         items(repository.sections, key = { it.id }) { section ->
-            PremiumCard(modifier = Modifier.fillMaxWidth().clickable { repository.articlesForSection(section.id).firstOrNull()?.let { onOpenArticle(it.id) } }) {
-                Row(modifier = Modifier.padding(17.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(section.icon, style = androidx.compose.material3.MaterialTheme.typography.titleLarge)
-                    Spacer(Modifier.width(14.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(section.title, style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
-                        Text("${section.count} материалов · ${section.description}", color = VoenColors.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+            val sectionArticles = repository.articlesForSection(section.id)
+            val expanded = expandedSectionId == section.id
+            PremiumCard(modifier = Modifier.fillMaxWidth().animateContentSize()) {
+                Column {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().clickable {
+                            expandedSectionId = if (expanded) null else section.id
+                        }.padding(17.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(section.icon, style = androidx.compose.material3.MaterialTheme.typography.titleLarge)
+                        Spacer(Modifier.width(14.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(section.title, style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
+                            Text("${sectionArticles.size} материалов · ${section.description}", color = VoenColors.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+                        }
+                        Icon(Icons.Outlined.NorthEast, contentDescription = if (expanded) "Свернуть раздел" else "Открыть раздел", tint = VoenColors.secondary, modifier = Modifier.size(19.dp))
                     }
-                    Icon(Icons.Outlined.NorthEast, contentDescription = null, tint = VoenColors.secondary, modifier = Modifier.size(19.dp))
+                    if (expanded) {
+                        sectionArticles.forEach { article ->
+                            Row(
+                                modifier = Modifier.fillMaxWidth().clickable { onOpenArticle(article.id) }.padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                                    Text(article.title, style = androidx.compose.material3.MaterialTheme.typography.titleSmall)
+                                    Text(article.summary, color = VoenColors.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.bodySmall, maxLines = 2)
+                                }
+                                Icon(Icons.Outlined.NorthEast, contentDescription = "Открыть материал", tint = VoenColors.secondary, modifier = Modifier.size(16.dp))
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -228,12 +252,13 @@ fun SearchScreen(onOpenArticle: (String) -> Unit, onOpenNotes: () -> Unit, board
 @Composable
 fun ProfileScreen(repository: ContentRepository, userStore: UserPreferencesStore, onOpenArticle: (String) -> Unit) {
     val state by userStore.state.collectAsState(initial = com.simak.voenapp.data.UserReadingState())
+    val role by userStore.role.collectAsState(initial = "Военнослужащий")
     val favoriteArticles = state.favorites.mapNotNull(repository::article).map { it.meta }
     val historyArticles = state.history.mapNotNull(repository::article).map { it.meta }
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = 54.dp, end = 20.dp, bottom = 110.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { SectionEyebrow("Ваш профиль") }
         item { Text("Профиль", style = androidx.compose.material3.MaterialTheme.typography.headlineLarge) }
-        item { PremiumCard(modifier = Modifier.fillMaxWidth()) { Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { Text("Военнослужащий", style = androidx.compose.material3.MaterialTheme.typography.titleLarge); Text("${favoriteArticles.size} избранных · ${historyArticles.size} в истории чтения", color = VoenColors.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium) } } }
+        item { PremiumCard(modifier = Modifier.fillMaxWidth()) { Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { Text(role, style = androidx.compose.material3.MaterialTheme.typography.titleLarge); Text("${favoriteArticles.size} избранных · ${historyArticles.size} в истории чтения", color = VoenColors.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium) } } }
         item { SectionEyebrow("Сохранённое") }
         item { ToolCard(Icons.Outlined.Bookmark, "Избранное", "${favoriteArticles.size} сохранённых материалов", onClick = {}) }
         items(favoriteArticles, key = { "favorite-${it.id}" }) { article ->
