@@ -152,11 +152,15 @@ fun ArticleReaderScreen(
                 }
             }
         }
-        if (
-            !article.body.contains("не является юридической консультацией", ignoreCase = true) &&
-            !article.body.contains("материал справочный", ignoreCase = true) &&
-            !article.body.contains("справочная информация", ignoreCase = true)
-        ) {
+        val hasExplicitLegalDisclaimer = listOf(
+            "не является юридической консультацией",
+            "не юридическая консультация",
+            "не заменяет юридическую консультацию",
+            "не является юридической помощью",
+            "не заменяет консультацию юриста"
+        ).any { phrase -> article.body.contains(phrase, ignoreCase = true) }
+
+        if (!hasExplicitLegalDisclaimer) {
             item {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
