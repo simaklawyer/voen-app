@@ -74,7 +74,7 @@ fun ArticleReaderScreen(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 20.dp, top = 44.dp, end = 20.dp, bottom = 110.dp),
+        contentPadding = PaddingValues(start = 20.dp, top = 12.dp, end = 20.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
@@ -130,6 +130,18 @@ fun ArticleReaderScreen(
                         ReaderText(block.text, onOpenArticle, Modifier.weight(1f))
                     }
                     is ReaderBlock.Paragraph -> ReaderText(block.text, onOpenArticle)
+                    is ReaderBlock.OrderedItem -> Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        Text(
+                            "${block.number}.",
+                            color = MaterialTheme.colorScheme.secondary,
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                        ReaderText(block.text, onOpenArticle, Modifier.weight(1f))
+                    }
                 }
             }
         }
@@ -179,7 +191,7 @@ private fun ReaderText(text: String, onOpenArticle: (String) -> Unit, modifier: 
     ClickableText(
         text = annotated,
         modifier = modifier.fillMaxWidth(),
-        style = MaterialTheme.typography.bodyLarge.copy(color = VoenColors.onSurface, lineHeight = 27.sp),
+        style = MaterialTheme.typography.bodyLarge.copy(color = VoenColors.onSurface, lineHeight = 24.sp),
         onClick = { position -> annotated.getStringAnnotations("article", position, position).firstOrNull()?.let { onOpenArticle(it.item) } }
     )
 }
@@ -201,27 +213,51 @@ private sealed interface ReaderBlock {
     data class Heading(val text: String) : ReaderBlock
     data class Paragraph(val text: String) : ReaderBlock
     data class Bullet(val text: String) : ReaderBlock
+    data class OrderedItem(val number: String, val text: String) : ReaderBlock
 }
 
-private fun parseMarkdown(markdown: String): List<ReaderBlock> = markdown.lines()
-    .map(String::trim)
-    .filter(String::isNotBlank)
-    .map { line ->
+private fun parseMarkdown(markdown: String): List<ReaderBlock> = buildList {
+    markdown.lineSequence().forEach { raw ->
+        val line = raw.trim()
+        if (line.isBlank()) return@forEach
+
+        val heading = when {
+            line.startsWith("## ") -> line.removePrefix("## ").trim()
+            line.matches(Regex("^\\*\\*.+\\*\\*$")) -> line.removePrefix("**").removeSuffix("**").trim()
+            else -> null
+        }
+        val ordered = Regex("^(\\d+)[.)]\\s+(.+)$").matchEntire(line)
+        val bullet = Regex("^[-•]\\s+(.+)$").matchEntire(line)
+
         when {
-            line.startsWith("## ") -> ReaderBlock.Heading(line.removePrefix("## "))
-            line.startsWith("- ") -> ReaderBlock.Bullet(line.removePrefix("- "))
-            else -> ReaderBlock.Paragraph(line)
+            heading != null -> add(ReaderBlock.Heading(heading))
+            ordered != null -> add(ReaderBlock.OrderedItem(ordered.groupValues[1], ordered.groupValues[2]))
+            bullet != null -> add(ReaderBlock.Bullet(bullet.groupValues[1]))
+            else -> add(ReaderBlock.Paragraph(line))
         }
     }
+}
 
 private fun linkAnnotatedString(text: String): AnnotatedString = buildAnnotatedString {
-    val pattern = Regex("\\[([^]]+)]\\(article:([^)]+)\\)")
+    val pattern = Regex("\\[([^]]+)]\\(article:([^)]+)\\)|\\*\\*(.+?)\\*\\*")
     var cursor = 0
     pattern.findAll(text).forEach { match ->
         append(text.substring(cursor, match.range.first))
-        pushStringAnnotation("article", match.groupValues[2])
-        withStyle(SpanStyle(color = VoenColors.secondary, fontWeight = FontWeight.SemiBold)) { append(match.groupValues[1]) }
-        pop()
+        val articleLabel = match.groupValues[1]
+        val articleId = match.groupValues[2]
+        val boldText = match.groupValues[3]
+        when {
+            articleId.isNotBlank() -> {
+                pushStringAnnotation("article", articleId)
+                withStyle(SpanStyle(color = VoenColors.secondary, fontWeight = FontWeight.SemiBold)) {
+                    append(articleLabel)
+                }
+                pop()
+            }
+            boldText.isNotBlank() -> withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
+                append(boldText)
+            }
+        }
         cursor = match.range.last + 1
     }
     append(text.substring(cursor))
