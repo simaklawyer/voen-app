@@ -21,6 +21,10 @@ class UserPreferencesStore(private val context: Context) {
         preferences[ONBOARDING_COMPLETED_KEY] ?: false
     }
 
+    val role: Flow<String> = context.userPreferencesDataStore.data.map { preferences ->
+        preferences[USER_ROLE_KEY] ?: DEFAULT_ROLE
+    }
+
     val state: Flow<UserReadingState> = context.userPreferencesDataStore.data.map { preferences ->
         UserReadingState(
             favorites = decodeIds(preferences[FAVORITES_KEY]).toSet(),
@@ -43,6 +47,13 @@ class UserPreferencesStore(private val context: Context) {
         }
     }
 
+    suspend fun setRole(role: String) {
+        val safeRole = role.takeIf { it in SUPPORTED_ROLES } ?: DEFAULT_ROLE
+        context.userPreferencesDataStore.edit { preferences ->
+            preferences[USER_ROLE_KEY] = safeRole
+        }
+    }
+
     suspend fun markOnboardingCompleted() {
         context.userPreferencesDataStore.edit { preferences ->
             preferences[ONBOARDING_COMPLETED_KEY] = true
@@ -54,6 +65,9 @@ class UserPreferencesStore(private val context: Context) {
         private val FAVORITES_KEY = stringPreferencesKey("favorite_article_ids")
         private val HISTORY_KEY = stringPreferencesKey("reading_history_ids")
         private val ONBOARDING_COMPLETED_KEY = booleanPreferencesKey("onboarding_completed")
+        private val USER_ROLE_KEY = stringPreferencesKey("user_role")
+        private const val DEFAULT_ROLE = "Военнослужащий"
+        private val SUPPORTED_ROLES = setOf("Военнослужащий", "Член семьи", "Призывник")
 
         private fun encodeIds(ids: List<String>): String = JSONArray(ids).toString()
 
