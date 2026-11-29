@@ -1,6 +1,5 @@
 package com.simak.voenapp.data
 
-import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -13,9 +12,9 @@ class ContentCatalogTest {
 
     @Test
     fun catalog_hasUniqueIdsAndKnownSections() {
-        val sections = JSONArray(Files.readString(root.resolve("sections.json")))
+        val sections = JSONArray(root.resolve("sections.json").toFile().readText())
         val sectionIds = (0 until sections.length()).map { sections.getJSONObject(it).getString("id") }.toSet()
-        val articles = JSONArray(Files.readString(root.resolve("articles.json")))
+        val articles = JSONArray(root.resolve("articles.json").toFile().readText())
         val ids = mutableSetOf<String>()
         for (index in 0 until articles.length()) {
             val article = articles.getJSONObject(index)
