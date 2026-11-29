@@ -9,6 +9,7 @@ import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.foundation.layout.imePadding
 
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 
 import androidx.compose.foundation.rememberScrollState
 
