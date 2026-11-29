@@ -113,13 +113,14 @@ fun NotesScreen() {
                         pan += gesturePan
                     }
                 }) {
-                    Canvas(Modifier.fillMaxSize().graphicsLayer {
+                    Box(Modifier.fillMaxSize().graphicsLayer {
                         translationX = pan.x
                         translationY = pan.y
                         scaleX = scale
                         scaleY = scale
                         transformOrigin = TransformOrigin(0f, 0f)
                     }) {
+                    Canvas(Modifier.fillMaxSize()) {
                         val byId = nodes.associateBy { it.id }
                         edges.forEach { edge ->
                             val from = byId[edge.from] ?: return@forEach
@@ -136,7 +137,8 @@ fun NotesScreen() {
                         }, onMove = { dx, dy ->
                             val index = nodes.indexOfFirst { it.id == node.id }
                             if (index >= 0) nodes[index] = nodes[index].copy(x = node.x + dx / scale, y = node.y + dy / scale)
-                        }, modifier = Modifier.graphicsLayer { translationX = pan.x; translationY = pan.y; scaleX = scale; scaleY = scale })
+                        }, modifier = Modifier)
+                    }
                     }
                     Surface(Modifier.align(Alignment.TopEnd).padding(12.dp), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.94f)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
