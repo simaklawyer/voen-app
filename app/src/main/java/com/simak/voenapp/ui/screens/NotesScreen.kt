@@ -107,7 +107,7 @@ fun NotesScreen() {
                 modifier = Modifier.padding(top = 6.dp)
             )
             Surface(
-                modifier = Modifier.fillMaxSize().padding(top = 18.dp),
+                modifier = Modifier.weight(1f).fillMaxWidth().padding(top = 18.dp),
                 shape = RoundedCornerShape(26.dp),
                 color = MaterialTheme.colorScheme.surface,
                 tonalElevation = 2.dp
@@ -179,8 +179,8 @@ fun NotesScreen() {
                 title = { Text("Редактировать заметку") },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        OutlinedTextField(value = editTitle, onValueChange = { editTitle = it }, label = { Text("Заголовок") }, singleLine = true)
-                        OutlinedTextField(value = editText, onValueChange = { editText = it }, label = { Text("Текст") }, minLines = 3)
+                        OutlinedTextField(value = editTitle, onValueChange = { editTitle = it.take(120) }, label = { Text("Заголовок") }, singleLine = true)
+                        OutlinedTextField(value = editText, onValueChange = { editText = it.take(2000) }, label = { Text("Текст") }, minLines = 3)
                     }
                 },
                 confirmButton = {
