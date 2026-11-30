@@ -12,6 +12,7 @@ object AppRoutes {
     const val case = "case?stage={stage}"
     const val documents = "documents"
     const val calculations = "calculations"
+    const val reference = "reference"
     const val article = "article/{articleId}"
 
     val bottomNavigation = listOf(home, sections, search, profile)
