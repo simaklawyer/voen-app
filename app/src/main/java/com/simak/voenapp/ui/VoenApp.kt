@@ -123,7 +123,7 @@ fun VoenApp() {
                     onOpenArticle = { navController.navigate(AppRoutes.articlePath(it)) }
                 )
             }
-            composable(AppRoutes.navigator) { NavigatorScreen(repository = repository, onOpenArticle = { navController.navigate(AppRoutes.articlePath(it)) }) }
+            composable(AppRoutes.navigator) { NavigatorScreen(repository = repository, onOpenArticle = { navController.navigate(AppRoutes.articlePath(it)) }, onOpenCase = { navController.navigate(AppRoutes.case) }) }
             composable(AppRoutes.case) { CaseScreen(onOpenArticle = { navController.navigate(AppRoutes.articlePath(it)) }) }
             composable(AppRoutes.documents) { DocumentsScreen() }
             composable(AppRoutes.calculations) { CalculationsScreen() }
