@@ -20,11 +20,11 @@ import com.yandex.mobile.ads.common.ImpressionData
 import java.lang.ref.WeakReference
 
 /**
- * App Open ads are deliberately frequency-capped:
+ * App Open ads are frequency-capped:
  * - no ads during the first two app launches;
  * - at least four hours between impressions;
- * - on warm foreground returns, the app must have been in background for two minutes;
- * - a late ad load is never shown after the launch screen window has passed.
+ * - warm foreground returns require two minutes in background;
+ * - an ad that loads too late is discarded for this foreground event.
  */
 class AppOpenAdManager(application: Application) :
     AppOpenAdLoadListener,
@@ -39,7 +39,8 @@ class AppOpenAdManager(application: Application) :
     private var appOpenAd: AppOpenAd? = null
     private var isLoading = false
     private var isInitialized = false
-    private var isColdStart = true
+    private var hasSeenForeground = false
+    private var currentForegroundIsColdStart = true
     private var foregroundStartedAt = 0L
     private var hasShownInThisForeground = false
     private var launchCount = 0
@@ -54,23 +55,28 @@ class AppOpenAdManager(application: Application) :
         }
     }
 
+    init {
+        // Register before the first Activity starts so SDK initialization does not
+        // cause us to miss the first foreground lifecycle event.
+        ProcessLifecycleOwner.get().lifecycle.addObserver(processObserver)
+        application.registerActivityLifecycleCallbacks(this)
+        launchCount = preferences.getInt(KEY_LAUNCH_COUNT, 0) + 1
+        preferences.edit().putInt(KEY_LAUNCH_COUNT, launchCount).apply()
+    }
+
     fun initialize() {
         if (isInitialized || !BuildConfig.YANDEX_ADS_ENABLED) return
         isInitialized = true
-        launchCount = preferences.getInt(KEY_LAUNCH_COUNT, 0) + 1
-        preferences.edit().putInt(KEY_LAUNCH_COUNT, launchCount).apply()
-
-        ProcessLifecycleOwner.get().lifecycle.addObserver(processObserver)
-        (appContext as? Application)?.registerActivityLifecycleCallbacks(this)
         loadAppOpenAd()
     }
 
     private fun onAppForegrounded() {
         foregroundStartedAt = SystemClock.elapsedRealtime()
         hasShownInThisForeground = false
+        currentForegroundIsColdStart = !hasSeenForeground
+        hasSeenForeground = true
         maybeShowLoadedAd()
         if (appOpenAd == null) loadAppOpenAd()
-        isColdStart = false
     }
 
     private fun loadAppOpenAd() {
@@ -83,15 +89,15 @@ class AppOpenAdManager(application: Application) :
     override fun onAdLoaded(ad: AppOpenAd) {
         isLoading = false
         appOpenAd = ad
-        // If the launch splash is still visible, show now. Never interrupt a user
-        // who has already moved into the app because the network was slow.
+        // If the branded welcome screen is still visible, show now. Never interrupt
+        // a user who has already entered the app because the network was slow.
         maybeShowLoadedAd()
     }
 
     override fun onAdFailedToLoad(error: AdRequestError) {
         isLoading = false
         appOpenAd = null
-        // No immediate retry loop. A later foreground event may trigger one new request.
+        // No immediate retry loop. A later foreground event may trigger a new request.
     }
 
     private fun maybeShowLoadedAd() {
@@ -99,15 +105,15 @@ class AppOpenAdManager(application: Application) :
         val activity = currentActivity.get() ?: return
         if (activity.isFinishing || activity.isDestroyed || hasShownInThisForeground) return
 
-        val now = System.currentTimeMillis()
         val elapsedForeground = SystemClock.elapsedRealtime() - foregroundStartedAt
         if (foregroundStartedAt == 0L || elapsedForeground > MAX_LAUNCH_AD_DELAY_MS) return
         if (launchCount < MIN_LAUNCHES_BEFORE_AD) return
 
+        val now = System.currentTimeMillis()
         val lastImpression = preferences.getLong(KEY_LAST_IMPRESSION_AT, 0L)
         if (lastImpression > 0L && now - lastImpression < MIN_IMPRESSION_INTERVAL_MS) return
 
-        if (!isColdStart) {
+        if (!currentForegroundIsColdStart) {
             val backgroundAt = preferences.getLong(KEY_LAST_BACKGROUND_AT, 0L)
             if (backgroundAt == 0L || now - backgroundAt < MIN_BACKGROUND_DURATION_MS) return
         }
