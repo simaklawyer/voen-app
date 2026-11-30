@@ -92,7 +92,7 @@ fun ReferenceScreen() {
         when (tab) {
             0 -> {
                 val filtered = hospitals.filter {
-                    "${it.region} ${it.city} ${it.name}".lowercase().replace('ё','е').contains(normalized)
+                    "${it.region} ${it.city} ${it.name} ${it.phone}".lowercase().replace('ё','е').contains(normalized)
                 }
                 LazyColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     item {
