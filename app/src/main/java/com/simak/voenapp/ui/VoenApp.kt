@@ -21,6 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -39,7 +41,6 @@ import com.simak.voenapp.ui.screens.ContactsScreen
 import com.simak.voenapp.ui.screens.OnboardingScreen
 import com.simak.voenapp.ui.screens.NavigatorScreen
 import com.simak.voenapp.ui.screens.NotesScreen
-import com.simak.voenapp.ui.screens.PlaceholderScreen
 import com.simak.voenapp.ui.screens.ProfileScreen
 import com.simak.voenapp.ui.screens.SearchScreen
 import com.simak.voenapp.ui.screens.SectionsScreen
@@ -81,67 +82,81 @@ fun VoenApp() {
         androidx.compose.foundation.layout.Box(
             modifier = Modifier.fillMaxSize().statusBarsPadding()
         ) {
-        NavHost(
-            navController = navController,
-            startDestination = AppRoutes.onboarding,
-            modifier = Modifier.fillMaxSize()
-                .navigationBarsPadding()
-                .padding(bottom = if (showBottomBar) 80.dp else 0.dp)
-        ) {
-            composable(AppRoutes.onboarding) {
-                OnboardingScreen(onContinue = { role ->
-                    coroutineScope.launch {
-                        userStore.setRole(role)
-                        userStore.markOnboardingCompleted()
-                    }
-                    navController.navigate(AppRoutes.home) { popUpTo(AppRoutes.onboarding) { inclusive = true } }
-                })
-            }
-            composable(AppRoutes.home) {
-                HomeScreen(
-                    onOpenSearch = { navController.navigate(AppRoutes.search) },
-                    onOpenProfile = { navController.navigate(AppRoutes.profile) },
-                    onOpenNotes = { navController.navigate(AppRoutes.notes) },
-                    onOpenContacts = { navController.navigate(AppRoutes.contacts) },
-                    onOpenNavigator = { navController.navigate(AppRoutes.navigator) },
-                    onOpenCase = { navController.navigate(AppRoutes.case) },
-                    onOpenCalculations = { navController.navigate(AppRoutes.calculations) },
-                    onOpenDocuments = { navController.navigate(AppRoutes.documents) }
-                )
-            }
-            composable(AppRoutes.sections) { SectionsScreen(onOpenArticle = { navController.navigate(AppRoutes.articlePath(it)) }) }
-            composable(AppRoutes.search) { SearchScreen(onOpenArticle = { navController.navigate(AppRoutes.articlePath(it)) }, onOpenNotes = { navController.navigate(AppRoutes.notes) }, boardStore = boardStore) }
-            composable(AppRoutes.profile) { ProfileScreen(repository = repository, userStore = userStore, onOpenArticle = { navController.navigate(AppRoutes.articlePath(it)) }) }
-            composable(AppRoutes.notes) { NotesScreen() }
-            composable(AppRoutes.contacts) { ContactsScreen() }
-            composable(AppRoutes.article) { entry ->
-                ArticleReaderScreen(
-                    articleId = entry.arguments?.getString("articleId").orEmpty(),
-                    repository = repository,
-                    userStore = userStore,
-                    onBack = { navController.popBackStack() },
-                    onOpenArticle = { navController.navigate(AppRoutes.articlePath(it)) }
-                )
-            }
-            composable(AppRoutes.navigator) { NavigatorScreen(repository = repository, onOpenArticle = { navController.navigate(AppRoutes.articlePath(it)) }, onOpenCase = { navController.navigate(AppRoutes.case) }) }
-            composable(AppRoutes.case) { CaseScreen(onOpenArticle = { navController.navigate(AppRoutes.articlePath(it)) }) }
-            composable(AppRoutes.documents) { DocumentsScreen() }
-            composable(AppRoutes.calculations) { CalculationsScreen() }
-        }
-        if (showBottomBar) {
-            VoenBottomBar(
-                modifier = Modifier.align(Alignment.BottomCenter),
-                destinations = bottomDestinations,
-                currentRoute = currentRoute,
-                onSelect = { route ->
-                    navController.navigate(route) {
-                        popUpTo(AppRoutes.home) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
+            NavHost(
+                navController = navController,
+                startDestination = AppRoutes.onboarding,
+                modifier = Modifier.fillMaxSize()
+                    .navigationBarsPadding()
+                    .padding(bottom = if (showBottomBar) 80.dp else 0.dp)
+            ) {
+                composable(AppRoutes.onboarding) {
+                    OnboardingScreen(onContinue = { role ->
+                        coroutineScope.launch {
+                            userStore.setRole(role)
+                            userStore.markOnboardingCompleted()
+                        }
+                        navController.navigate(AppRoutes.home) { popUpTo(AppRoutes.onboarding) { inclusive = true } }
+                    })
                 }
-            )
-        }
+                composable(AppRoutes.home) {
+                    HomeScreen(
+                        onOpenSearch = { navController.navigate(AppRoutes.search) },
+                        onOpenProfile = { navController.navigate(AppRoutes.profile) },
+                        onOpenNotes = { navController.navigate(AppRoutes.notes) },
+                        onOpenContacts = { navController.navigate(AppRoutes.contacts) },
+                        onOpenNavigator = { navController.navigate(AppRoutes.navigator) },
+                        onOpenCase = { navController.navigate(AppRoutes.casePath()) },
+                        onOpenCalculations = { navController.navigate(AppRoutes.calculations) },
+                        onOpenDocuments = { navController.navigate(AppRoutes.documents) }
+                    )
+                }
+                composable(AppRoutes.sections) { SectionsScreen(onOpenArticle = { navController.navigate(AppRoutes.articlePath(it)) }) }
+                composable(AppRoutes.search) { SearchScreen(onOpenArticle = { navController.navigate(AppRoutes.articlePath(it)) }, onOpenNotes = { navController.navigate(AppRoutes.notes) }, boardStore = boardStore) }
+                composable(AppRoutes.profile) { ProfileScreen(repository = repository, userStore = userStore, onOpenArticle = { navController.navigate(AppRoutes.articlePath(it)) }) }
+                composable(AppRoutes.notes) { NotesScreen() }
+                composable(AppRoutes.contacts) { ContactsScreen() }
+                composable(AppRoutes.article) { entry ->
+                    ArticleReaderScreen(
+                        articleId = entry.arguments?.getString("articleId").orEmpty(),
+                        repository = repository,
+                        userStore = userStore,
+                        onBack = { navController.popBackStack() },
+                        onOpenArticle = { navController.navigate(AppRoutes.articlePath(it)) }
+                    )
+                }
+                composable(AppRoutes.navigator) {
+                    NavigatorScreen(
+                        repository = repository,
+                        onOpenArticle = { navController.navigate(AppRoutes.articlePath(it)) },
+                        onOpenCase = { stage -> navController.navigate(AppRoutes.casePath(stage)) }
+                    )
+                }
+                composable(
+                    route = AppRoutes.case,
+                    arguments = listOf(navArgument("stage") { type = NavType.IntType; defaultValue = 0 })
+                ) { entry ->
+                    CaseScreen(
+                        initialStage = entry.arguments?.getInt("stage") ?: 0,
+                        onOpenArticle = { navController.navigate(AppRoutes.articlePath(it)) }
+                    )
+                }
+                composable(AppRoutes.documents) { DocumentsScreen() }
+                composable(AppRoutes.calculations) { CalculationsScreen() }
+            }
+            if (showBottomBar) {
+                VoenBottomBar(
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                    destinations = bottomDestinations,
+                    currentRoute = currentRoute,
+                    onSelect = { route ->
+                        navController.navigate(route) {
+                            popUpTo(AppRoutes.home) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+                )
+            }
         }
     }
 }
