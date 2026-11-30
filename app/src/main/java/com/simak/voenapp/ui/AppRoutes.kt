@@ -9,12 +9,13 @@ object AppRoutes {
     const val notes = "notes"
     const val contacts = "contacts"
     const val navigator = "navigator"
-    const val case = "case"
+    const val case = "case?stage={stage}"
     const val documents = "documents"
     const val calculations = "calculations"
     const val article = "article/{articleId}"
 
     val bottomNavigation = listOf(home, sections, search, profile)
 
+    fun casePath(stage: Int = 0): String = "case?stage=${stage.coerceIn(0, 6)}"
     fun articlePath(articleId: String): String = "article/${articleId.trim()}"
 }
