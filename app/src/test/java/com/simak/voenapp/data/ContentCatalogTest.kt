@@ -63,8 +63,23 @@ class ContentCatalogTest {
         }
 
         assertTrue(missingBodies.isEmpty(), "Articles without full text: $missingBodies")
-        assertEquals(66, articles.length())
+        assertEquals(70, articles.length())
         assertEquals(51, importedBodies.size)
+    }
+
+    @Test
+    fun newReferenceAssets_haveExpectedRecordsAndSafeLabels() {
+        val hospitals = org.json.JSONObject(root.resolve("hospital_directory.json").toFile().readText())
+        assertEquals(52, hospitals.getJSONArray("items").length())
+        assertEquals("user_supplied_unverified", hospitals.getString("verificationStatus"))
+        val courtPractice = org.json.JSONObject(root.resolve("court_practice.json").toFile().readText())
+        assertEquals(6, courtPractice.getJSONArray("items").length())
+        val hospitalRows = hospitals.getJSONArray("items")
+        for (index in 0 until hospitalRows.length()) {
+            val item = hospitalRows.getJSONObject(index)
+            assertTrue(item.getString("phone").startsWith("+"))
+            assertFalse(item.getString("city").startsWith("в/ч"))
+        }
     }
 
     @Test
@@ -83,5 +98,8 @@ class ContentCatalogTest {
         assertTrue("нис" in haystack)
         assertTrue("рапорт" in haystack)
         assertTrue("жалоба" in haystack)
+        assertTrue("ротация" in haystack)
+        assertTrue("объяснение" in haystack)
+        assertTrue("сводный список" in haystack)
     }
 }
