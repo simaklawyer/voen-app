@@ -97,7 +97,7 @@ fun DocumentsScreen() {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { SectionEyebrow("Конструктор обращений") }
         item { Text("Документы", style = MaterialTheme.typography.headlineLarge) }
-        item { Text("Выберите основу, заполните факты и проверьте готовый текст перед отправкой. Данные не отправляются на сервер.", color = VoenColors.onSurfaceVariant) }
+        item { Text("Выберите основу, заполните факты и проверьте готовый текст перед отправкой. Черновик сохраняется только на устройстве и не отправляется на сервер; отдельного шифрования нет — не вводите государственную или служебную тайну.", color = VoenColors.onSurfaceVariant) }
         item {
             PremiumCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
