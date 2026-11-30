@@ -80,7 +80,7 @@ class AppOpenAdManager(application: Application) :
     }
 
     private fun loadAppOpenAd() {
-        if (!BuildConfig.YANDEX_ADS_ENABLED || isLoading || appOpenAd != null) return
+        if (!isInitialized || !BuildConfig.YANDEX_ADS_ENABLED || isLoading || appOpenAd != null) return
         isLoading = true
         val request = AdRequest.Builder(BuildConfig.YANDEX_APP_OPEN_AD_UNIT_ID).build()
         loader.loadAd(request, this)
