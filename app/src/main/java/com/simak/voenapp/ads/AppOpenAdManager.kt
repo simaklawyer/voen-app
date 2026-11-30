@@ -105,18 +105,20 @@ class AppOpenAdManager(application: Application) :
         val activity = currentActivity.get() ?: return
         if (activity.isFinishing || activity.isDestroyed || hasShownInThisForeground) return
 
-        val elapsedForeground = SystemClock.elapsedRealtime() - foregroundStartedAt
-        if (foregroundStartedAt == 0L || elapsedForeground > MAX_LAUNCH_AD_DELAY_MS) return
-        if (launchCount < MIN_LAUNCHES_BEFORE_AD) return
-
+        if (foregroundStartedAt == 0L) return
         val now = System.currentTimeMillis()
+        val elapsedForeground = SystemClock.elapsedRealtime() - foregroundStartedAt
         val lastImpression = preferences.getLong(KEY_LAST_IMPRESSION_AT, 0L)
-        if (lastImpression > 0L && now - lastImpression < MIN_IMPRESSION_INTERVAL_MS) return
-
-        if (!currentForegroundIsColdStart) {
-            val backgroundAt = preferences.getLong(KEY_LAST_BACKGROUND_AT, 0L)
-            if (backgroundAt == 0L || now - backgroundAt < MIN_BACKGROUND_DURATION_MS) return
-        }
+        val backgroundAt = preferences.getLong(KEY_LAST_BACKGROUND_AT, 0L)
+        if (!AppOpenAdPolicy.shouldShow(
+                launchCount = launchCount,
+                isColdStart = currentForegroundIsColdStart,
+                nowMs = now,
+                elapsedForegroundMs = elapsedForeground,
+                lastImpressionAtMs = lastImpression,
+                lastBackgroundAtMs = backgroundAt
+            )
+        ) return
 
         hasShownInThisForeground = true
         preferences.edit().putLong(KEY_LAST_IMPRESSION_AT, now).apply()
@@ -167,9 +169,5 @@ class AppOpenAdManager(application: Application) :
         const val KEY_LAUNCH_COUNT = "launch_count"
         const val KEY_LAST_IMPRESSION_AT = "last_impression_at"
         const val KEY_LAST_BACKGROUND_AT = "last_background_at"
-        const val MIN_LAUNCHES_BEFORE_AD = 3
-        const val MIN_IMPRESSION_INTERVAL_MS = 4L * 60L * 60L * 1000L
-        const val MIN_BACKGROUND_DURATION_MS = 2L * 60L * 1000L
-        const val MAX_LAUNCH_AD_DELAY_MS = 8L * 1000L
     }
 }
