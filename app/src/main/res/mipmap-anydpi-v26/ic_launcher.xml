@@ -3,6 +3,6 @@
     <foreground>
         <inset
             android:drawable="@drawable/ic_brand_emblem"
-            android:inset="10dp" />
+            android:inset="18dp" />
     </foreground>
 </adaptive-icon>
