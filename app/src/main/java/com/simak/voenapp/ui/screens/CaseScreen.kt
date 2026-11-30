@@ -48,13 +48,13 @@ private val caseStageCatalog = listOf(
 )
 
 @Composable
-fun CaseScreen(onOpenArticle: (String) -> Unit) {
+fun CaseScreen(initialStage: Int = 0, onOpenArticle: (String) -> Unit) {
     val context = LocalContext.current
     val store = remember(context) { CaseStore(context) }
     val records by store.cases.collectAsState(initial = emptyList())
     val scope = rememberCoroutineScope()
-    var title by rememberSaveable { mutableStateOf("") }
-    var stage by rememberSaveable { mutableStateOf(0) }
+    var title by rememberSaveable(initialStage) { mutableStateOf(caseStageCatalog.getOrNull(initialStage.coerceIn(0, 6))?.let { if (initialStage == 0) "" else "Ситуация: ${it.title}" } ?: "") }
+    var stage by rememberSaveable(initialStage) { mutableStateOf(initialStage.coerceIn(0, 6)) }
     var date by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
     var note by rememberSaveable { mutableStateOf("") }
     var editing by remember { mutableStateOf<CaseRecord?>(null) }
