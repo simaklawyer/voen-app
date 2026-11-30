@@ -86,7 +86,7 @@ fun NavigatorScreen(repository: ContentRepository, onOpenArticle: (String) -> Un
                         val article = repository.articles.firstOrNull { it.id == id }
                         if (article != null) Text(article.title, Modifier.fillMaxWidth().clickable { onOpenArticle(id) }.padding(vertical = 5.dp), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium)
                     }
-                    Button(onClick = { onOpenCase(selectedStage) }, modifier = Modifier.fillMaxWidth()) { Text("Сохранить этап в «Моё дело»") }
+                    Button(onClick = { onOpenCase(selectedStage) }, modifier = Modifier.fillMaxWidth()) { Text("Создать карточку по этому этапу") }
                 }
             }
         }
