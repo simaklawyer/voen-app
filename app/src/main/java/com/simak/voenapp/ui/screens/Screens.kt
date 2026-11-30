@@ -120,7 +120,7 @@ fun OnboardingScreen(onContinue: (String) -> Unit) {
             Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 SectionEyebrow("ПравоБойца · навигатор")
                 Text(
-                    "Разберёмся в вашей ситуации",
+                    "Знай свои права!",
                     style = MaterialTheme.typography.headlineLarge,
                     color = MaterialTheme.colorScheme.onBackground
                 )
@@ -235,8 +235,8 @@ fun HomeScreen(
         item {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
                 Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    SectionEyebrow("ПравоБойца")
-                    Text("Разберёмся вместе.", style = androidx.compose.material3.MaterialTheme.typography.headlineLarge)
+                    SectionEyebrow("ВоенПраво")
+                    Text("Знай свои права!", style = androidx.compose.material3.MaterialTheme.typography.headlineLarge)
                     Text("Выберите путь или найдите нужный материал.", style = androidx.compose.material3.MaterialTheme.typography.bodyMedium, color = VoenColors.onSurfaceVariant)
                 }
                 Surface(onClick = onOpenProfile, shape = RoundedCornerShape(14.dp), color = VoenColors.surfaceVariant) { Icon(Icons.Outlined.FavoriteBorder, contentDescription = "Открыть профиль и избранное", tint = VoenColors.secondary, modifier = Modifier.padding(12.dp).size(23.dp)) }
