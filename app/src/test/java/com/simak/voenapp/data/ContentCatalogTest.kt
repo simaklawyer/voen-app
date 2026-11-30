@@ -39,7 +39,7 @@ class ContentCatalogTest {
             val article = byId[id] ?: error("Missing new article: $id")
             assertFalse(article.optString("body").isBlank())
             assertTrue(article.getString("body").contains("Справочная информация, а не юридическая консультация"))
-            assertTrue((article.optJSONArray("sourceUrls")?.length() ?: 0) >= if (id in setOf("legal-9", "legal-10")) 2 else 1)
+            assertTrue((article.optJSONArray("sourceUrls")?.length() ?: 0) >= (if (id in setOf("legal-9", "legal-10")) 2 else 1))
         }
         assertEquals(newIds.size, newIds.count { it in byId })
     }
@@ -77,7 +77,8 @@ class ContentCatalogTest {
         val hospitalRows = hospitals.getJSONArray("items")
         for (index in 0 until hospitalRows.length()) {
             val item = hospitalRows.getJSONObject(index)
-            assertTrue(item.getString("phone").startsWith("+7"))
+            assertTrue(item.getString("phone").matches(Regex("\\+7\\d{10}")), "Invalid normalized phone: ${item.getString("phone")}")
+            assertFalse(item.getString("name").isBlank())
             assertFalse(item.getString("city").contains("в/ч", ignoreCase = true))
             assertFalse(item.getString("name").contains("в/ч", ignoreCase = true))
         }
@@ -92,6 +93,11 @@ class ContentCatalogTest {
         assertEquals(15, pointsById["vs-17-2026"])
         assertEquals(5, pointsById["vs-1-2026"])
         assertTrue(pointsById.values.all { it > 0 })
+        for (index in 0 until practiceRows.length()) {
+            val item = practiceRows.getJSONObject(index)
+            assertFalse(item.optString("summary").isBlank())
+            assertTrue(item.getJSONArray("sourceUrls").length() > 0)
+        }
     }
 
     @Test
