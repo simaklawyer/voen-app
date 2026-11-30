@@ -73,7 +73,7 @@ fun ReferenceScreen() {
             SectionEyebrow("СПРАВОЧНИК")
             Text("Медицинские контакты и судебная практика", style = MaterialTheme.typography.headlineLarge)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("Медконтакты", "Суды", "Фонд").forEachIndexed { index, label ->
+                listOf("Медконтакты", "Практика", "Фонд").forEachIndexed { index, label ->
                     Surface(
                         onClick = { tab = index; query = ""; expandedId = null },
                         color = if (tab == index) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
@@ -119,7 +119,7 @@ fun ReferenceScreen() {
                     "${it.title} ${it.court} ${it.id} ${it.summary} ${it.points.joinToString(" ")}".lowercase().replace('ё','е').contains(normalized)
                 }
                 LazyColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    item { SectionEyebrow("СУДЕБНЫЕ АКТЫ · ${filtered.size}") }
+                    item { SectionEyebrow("ПРАВОВЫЕ МАТЕРИАЛЫ · ${filtered.size}") }
                     items(filtered, key = { it.id }) { item ->
                         PremiumCard(modifier = Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
