@@ -33,7 +33,8 @@ class AppOpenAdManager(application: Application) :
     private val appContext: Context = application.applicationContext
     private val preferences: SharedPreferences =
         appContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
-    // Construct the SDK loader lazily; YandexAds.initialize() completes first.\n    private val loader by lazy { AppOpenAdLoader(application) }
+    // Construct the SDK loader lazily; YandexAds.initialize() completes first.
+    private val loader by lazy { AppOpenAdLoader(application) }
 
     private var currentActivity = WeakReference<Activity>(null)
     private var appOpenAd: AppOpenAd? = null
