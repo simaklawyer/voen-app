@@ -30,6 +30,7 @@ import androidx.navigation.compose.rememberNavController
 import com.simak.voenapp.ui.components.BottomBarDestination
 import com.simak.voenapp.ui.components.VoenBottomBar
 import com.simak.voenapp.ui.screens.HomeScreen
+import com.simak.voenapp.ui.screens.WelcomeScreen
 import com.simak.voenapp.data.ContentRepository
 import com.simak.voenapp.data.BoardStore
 import com.simak.voenapp.data.UserPreferencesStore
@@ -46,6 +47,7 @@ import com.simak.voenapp.ui.screens.SearchScreen
 import com.simak.voenapp.ui.screens.SectionsScreen
 import com.simak.voenapp.ui.screens.ReferenceScreen
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 
 private val bottomDestinations = listOf(
     BottomBarDestination(AppRoutes.home, "Главная", Icons.Outlined.Home),
@@ -85,11 +87,22 @@ fun VoenApp() {
         ) {
             NavHost(
                 navController = navController,
-                startDestination = AppRoutes.onboarding,
+                startDestination = AppRoutes.welcome,
                 modifier = Modifier.fillMaxSize()
                     .navigationBarsPadding()
                     .padding(bottom = if (showBottomBar) 80.dp else 0.dp)
             ) {
+                composable(AppRoutes.welcome) {
+                    WelcomeScreen(onContinue = {
+                        coroutineScope.launch {
+                            val completed = userStore.onboardingCompleted.first()
+                            val destination = if (completed) AppRoutes.home else AppRoutes.onboarding
+                            navController.navigate(destination) {
+                                popUpTo(AppRoutes.welcome) { inclusive = true }
+                            }
+                        }
+                    })
+                }
                 composable(AppRoutes.onboarding) {
                     OnboardingScreen(onContinue = { role ->
                         coroutineScope.launch {
