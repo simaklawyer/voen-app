@@ -71,9 +71,9 @@ fun ReferenceScreen() {
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SectionEyebrow("СПРАВОЧНИК")
-            Text("Контакты и судебная практика", style = MaterialTheme.typography.headlineLarge)
+            Text("Медицинские контакты и судебная практика", style = MaterialTheme.typography.headlineLarge)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("Госпитали", "Суды", "Фонд").forEachIndexed { index, label ->
+                listOf("Медконтакты", "Суды", "Фонд").forEachIndexed { index, label ->
                     Surface(
                         onClick = { tab = index; query = ""; expandedId = null },
                         color = if (tab == index) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
@@ -153,7 +153,6 @@ fun ReferenceScreen() {
                                 Text("Государственный фонд «Защитники Отечества»", style = MaterialTheme.typography.titleLarge)
                                 Text("Фонд оказывает поддержку ветеранам и членам семей погибших. Адрес и телефон регионального филиала лучше проверять на официальной странице — сведения могут обновляться.", color = VoenColors.onSurfaceVariant)
                                 Button(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://fzo.gov.ru/filialy-v-regionah/"))) }, modifier = Modifier.fillMaxWidth()) { Text("Найти филиал в своём регионе") }
-                                TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:117"))) }) { Text("Горячая линия: 117 · уточните добавочный 1") }
                                 TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://fzo.gov.ru/"))) }) { Text("Официальный сайт фонда") }
                             }
                         }
