@@ -32,6 +32,9 @@ import com.simak.voenapp.data.ContentRepository
 import com.simak.voenapp.data.BoardStore
 import com.simak.voenapp.data.UserPreferencesStore
 import com.simak.voenapp.ui.screens.ArticleReaderScreen
+import com.simak.voenapp.ui.screens.CaseScreen
+import com.simak.voenapp.ui.screens.CalculationsScreen
+import com.simak.voenapp.ui.screens.DocumentsScreen
 import com.simak.voenapp.ui.screens.ContactsScreen
 import com.simak.voenapp.ui.screens.OnboardingScreen
 import com.simak.voenapp.ui.screens.NavigatorScreen
@@ -121,9 +124,9 @@ fun VoenApp() {
                 )
             }
             composable(AppRoutes.navigator) { NavigatorScreen(repository = repository, onOpenArticle = { navController.navigate(AppRoutes.articlePath(it)) }) }
-            composable(AppRoutes.case) { PlaceholderScreen("Моё дело", "Стадии и заметки по вашему делу") }
-            composable(AppRoutes.documents) { PlaceholderScreen("Документы", "Шаблоны и экспорт документов") }
-            composable(AppRoutes.calculations) { PlaceholderScreen("Расчёты", "Понятные расчёты по вашей ситуации") }
+            composable(AppRoutes.case) { CaseScreen(onOpenArticle = { navController.navigate(AppRoutes.articlePath(it)) }) }
+            composable(AppRoutes.documents) { DocumentsScreen() }
+            composable(AppRoutes.calculations) { CalculationsScreen() }
         }
         if (showBottomBar) {
             VoenBottomBar(
