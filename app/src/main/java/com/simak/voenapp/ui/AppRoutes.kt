@@ -1,6 +1,7 @@
 package com.simak.voenapp.ui
 
 object AppRoutes {
+    const val welcome = "welcome"
     const val onboarding = "onboarding"
     const val home = "home"
     const val sections = "sections"
