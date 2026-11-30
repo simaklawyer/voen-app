@@ -64,7 +64,8 @@ fun CaseScreen(onOpenArticle: (String) -> Unit) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { SectionEyebrow("Локальный контроль") }
         item { Text("Моё дело", style = MaterialTheme.typography.headlineLarge) }
-        item { Text("Создавайте карточки дел, фиксируйте стадии, даты и важные события. Данные хранятся только на устройстве.", color = VoenColors.onSurfaceVariant) }
+        item { Text("Создавайте карточки дел, фиксируйте стадии, даты и важные события. Данные хранятся только на устройстве и исключены из резервного копирования.", color = VoenColors.onSurfaceVariant) }
+        item { Text("Не сохраняйте государственную или служебную тайну, пароли и избыточные персональные данные. Локальное хранение не означает отдельного шифрования содержимого.", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
         item {
             PremiumCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
