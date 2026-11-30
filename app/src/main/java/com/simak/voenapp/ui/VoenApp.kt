@@ -44,6 +44,7 @@ import com.simak.voenapp.ui.screens.NotesScreen
 import com.simak.voenapp.ui.screens.ProfileScreen
 import com.simak.voenapp.ui.screens.SearchScreen
 import com.simak.voenapp.ui.screens.SectionsScreen
+import com.simak.voenapp.ui.screens.ReferenceScreen
 import kotlinx.coroutines.launch
 
 private val bottomDestinations = listOf(
@@ -107,7 +108,8 @@ fun VoenApp() {
                         onOpenNavigator = { navController.navigate(AppRoutes.navigator) },
                         onOpenCase = { navController.navigate(AppRoutes.casePath()) },
                         onOpenCalculations = { navController.navigate(AppRoutes.calculations) },
-                        onOpenDocuments = { navController.navigate(AppRoutes.documents) }
+                        onOpenDocuments = { navController.navigate(AppRoutes.documents) },
+                        onOpenReference = { navController.navigate(AppRoutes.reference) }
                     )
                 }
                 composable(AppRoutes.sections) { SectionsScreen(onOpenArticle = { navController.navigate(AppRoutes.articlePath(it)) }) }
@@ -142,6 +144,7 @@ fun VoenApp() {
                 }
                 composable(AppRoutes.documents) { DocumentsScreen() }
                 composable(AppRoutes.calculations) { CalculationsScreen() }
+                composable(AppRoutes.reference) { ReferenceScreen() }
             }
             if (showBottomBar) {
                 VoenBottomBar(
