@@ -118,7 +118,7 @@ fun OnboardingScreen(onContinue: (String) -> Unit) {
                 )
             }
             Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                SectionEyebrow("ПравоБойца · навигатор")
+                SectionEyebrow("ВоенПраво · правовая поддержка")
                 Text(
                     "Знай свои права!",
                     style = MaterialTheme.typography.headlineLarge,
@@ -234,10 +234,21 @@ fun HomeScreen(
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
-                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    SectionEyebrow("ВоенПраво")
-                    Text("Знай свои права!", style = androidx.compose.material3.MaterialTheme.typography.headlineLarge)
-                    Text("Выберите путь или найдите нужный материал.", style = androidx.compose.material3.MaterialTheme.typography.bodyMedium, color = VoenColors.onSurfaceVariant)
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    androidx.compose.foundation.Image(
+                        painter = androidx.compose.ui.res.painterResource(com.simak.voenapp.R.drawable.ic_brand_emblem),
+                        contentDescription = "Эмблема ВоенПраво",
+                        modifier = Modifier.size(54.dp)
+                    )
+                    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        SectionEyebrow("ВоенПраво")
+                        Text("Знай свои права!", style = androidx.compose.material3.MaterialTheme.typography.headlineMedium)
+                        Text("Выберите путь или найдите нужный материал.", style = androidx.compose.material3.MaterialTheme.typography.bodyMedium, color = VoenColors.onSurfaceVariant)
+                    }
                 }
                 Surface(onClick = onOpenProfile, shape = RoundedCornerShape(14.dp), color = VoenColors.surfaceVariant) { Icon(Icons.Outlined.FavoriteBorder, contentDescription = "Открыть профиль и избранное", tint = VoenColors.secondary, modifier = Modifier.padding(12.dp).size(23.dp)) }
             }
