@@ -110,11 +110,10 @@ fun OnboardingScreen(onContinue: (String) -> Unit) {
                 shape = RoundedCornerShape(18.dp),
                 color = MaterialTheme.colorScheme.primaryContainer
             ) {
-                Icon(
-                    Icons.Outlined.Shield,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    modifier = Modifier.padding(16.dp).size(34.dp)
+                androidx.compose.foundation.Image(
+                    painter = androidx.compose.ui.res.painterResource(com.simak.voenapp.R.drawable.ic_brand_emblem),
+                    contentDescription = "Эмблема ВоенПраво",
+                    modifier = Modifier.padding(5.dp).size(60.dp)
                 )
             }
             Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
