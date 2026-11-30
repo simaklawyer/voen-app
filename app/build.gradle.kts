@@ -32,6 +32,7 @@ android {
 
 dependencies {
     testImplementation(kotlin("test"))
+    testImplementation("org.json:json:20260814")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)

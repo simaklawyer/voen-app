@@ -74,13 +74,13 @@ fun ArticleReaderScreen(
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 20.dp, top = 44.dp, end = 20.dp, bottom = 110.dp),
+        contentPadding = PaddingValues(start = 20.dp, top = 12.dp, end = 20.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack) { Icon(Icons.Outlined.ArrowBack, "Назад") }
-                SectionEyebrow("Материал · ${article.meta.updated}")
+                SectionEyebrow("Запись · ${article.meta.updated}")
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = { coroutineScope.launch { userStore.toggleFavorite(articleId) } }) {
                     Icon(if (isFavorite) Icons.Outlined.Bookmark else Icons.Outlined.BookmarkBorder, if (isFavorite) "Убрать из избранного" else "Сохранить")
@@ -100,17 +100,80 @@ fun ArticleReaderScreen(
                 }
             }
         }
+        item {
+            Text(
+                "Дата относится к обновлению записи каталога и не подтверждает повторную проверку действующих норм права.",
+                style = MaterialTheme.typography.bodySmall,
+                color = VoenColors.onSurfaceVariant
+            )
+        }
         if (article.meta.sourceUrls.isNotEmpty()) {
             item { SourcePanel(article.meta.updated, article.meta.sourceUrls) }
         }
-        items(parseMarkdown(article.body)) { block ->
-            when (block) {
-                is ReaderBlock.Heading -> Text(block.text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
-                is ReaderBlock.Bullet -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("•", color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.titleMedium)
-                    ReaderText(block.text, onOpenArticle, Modifier.weight(1f))
+        if (article.body.isBlank()) {
+            item {
+                PremiumCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SectionEyebrow("Материал готовится")
+                        Text(
+                            "Сейчас доступно краткое описание темы. Полная инструкция с порядком действий и проверенными нормативными источниками ещё не опубликована.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = VoenColors.onSurfaceVariant
+                        )
+                        Text(
+                            "Не используйте эту страницу как самостоятельную юридическую инструкцию.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error
+                        )
+                    }
                 }
-                is ReaderBlock.Paragraph -> ReaderText(block.text, onOpenArticle)
+            }
+        } else {
+            items(parseMarkdown(article.body)) { block ->
+                when (block) {
+                    is ReaderBlock.Heading -> Text(block.text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
+                    is ReaderBlock.Bullet -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text("•", color = MaterialTheme.colorScheme.secondary, style = MaterialTheme.typography.titleMedium)
+                        ReaderText(block.text, onOpenArticle, Modifier.weight(1f))
+                    }
+                    is ReaderBlock.Paragraph -> ReaderText(block.text, onOpenArticle)
+                    is ReaderBlock.OrderedItem -> Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        Text(
+                            "${block.number}.",
+                            color = MaterialTheme.colorScheme.secondary,
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                        ReaderText(block.text, onOpenArticle, Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+        val hasExplicitLegalDisclaimer = listOf(
+            "не является юридической консультацией",
+            "не юридическая консультация",
+            "не заменяет юридическую консультацию",
+            "не является юридической помощью",
+            "не заменяет консультацию юриста"
+        ).any { phrase -> article.body.contains(phrase, ignoreCase = true) }
+
+        if (!hasExplicitLegalDisclaimer) {
+            item {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant
+                ) {
+                    Text(
+                        "Материал носит справочный характер и не является юридической консультацией. Перед действиями проверьте актуальную редакцию закона, ведомственные правила и документы по своей ситуации.",
+                        modifier = Modifier.padding(16.dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
         item {
@@ -131,9 +194,9 @@ private fun SourcePanel(updated: String, sourceUrls: List<String>) {
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
-            SectionEyebrow("Первоисточники · проверено $updated")
+            SectionEyebrow("Первоисточники")
             Text(
-                "Ссылки приведены для самостоятельной проверки. Это справочный материал, а не юридическая консультация.",
+                "Дата обновления записи: $updated. Ссылки приведены для самостоятельной проверки; дата обновления не означает, что нормы права были повторно проверены на эту дату.",
                 style = MaterialTheme.typography.bodySmall,
                 color = VoenColors.onSurfaceVariant
             )
@@ -159,7 +222,7 @@ private fun ReaderText(text: String, onOpenArticle: (String) -> Unit, modifier: 
     ClickableText(
         text = annotated,
         modifier = modifier.fillMaxWidth(),
-        style = MaterialTheme.typography.bodyLarge.copy(color = VoenColors.onSurface, lineHeight = 27.sp),
+        style = MaterialTheme.typography.bodyLarge.copy(color = VoenColors.onSurface, lineHeight = 24.sp),
         onClick = { position -> annotated.getStringAnnotations("article", position, position).firstOrNull()?.let { onOpenArticle(it.item) } }
     )
 }
@@ -181,27 +244,51 @@ private sealed interface ReaderBlock {
     data class Heading(val text: String) : ReaderBlock
     data class Paragraph(val text: String) : ReaderBlock
     data class Bullet(val text: String) : ReaderBlock
+    data class OrderedItem(val number: String, val text: String) : ReaderBlock
 }
 
-private fun parseMarkdown(markdown: String): List<ReaderBlock> = markdown.lines()
-    .map(String::trim)
-    .filter(String::isNotBlank)
-    .map { line ->
+private fun parseMarkdown(markdown: String): List<ReaderBlock> = buildList {
+    markdown.lineSequence().forEach { raw ->
+        val line = raw.trim()
+        if (line.isBlank()) return@forEach
+
+        val heading = when {
+            line.startsWith("## ") -> line.removePrefix("## ").trim()
+            line.matches(Regex("^\\*\\*.+\\*\\*$")) -> line.removePrefix("**").removeSuffix("**").trim()
+            else -> null
+        }
+        val ordered = Regex("^(\\d+)[.)]\\s+(.+)$").matchEntire(line)
+        val bullet = Regex("^[-•]\\s+(.+)$").matchEntire(line)
+
         when {
-            line.startsWith("## ") -> ReaderBlock.Heading(line.removePrefix("## "))
-            line.startsWith("- ") -> ReaderBlock.Bullet(line.removePrefix("- "))
-            else -> ReaderBlock.Paragraph(line)
+            heading != null -> add(ReaderBlock.Heading(heading))
+            ordered != null -> add(ReaderBlock.OrderedItem(ordered.groupValues[1], ordered.groupValues[2]))
+            bullet != null -> add(ReaderBlock.Bullet(bullet.groupValues[1]))
+            else -> add(ReaderBlock.Paragraph(line))
         }
     }
+}
 
 private fun linkAnnotatedString(text: String): AnnotatedString = buildAnnotatedString {
-    val pattern = Regex("\\[([^]]+)]\\(article:([^)]+)\\)")
+    val pattern = Regex("\\[([^]]+)]\\(article:([^)]+)\\)|\\*\\*(.+?)\\*\\*")
     var cursor = 0
     pattern.findAll(text).forEach { match ->
         append(text.substring(cursor, match.range.first))
-        pushStringAnnotation("article", match.groupValues[2])
-        withStyle(SpanStyle(color = VoenColors.secondary, fontWeight = FontWeight.SemiBold)) { append(match.groupValues[1]) }
-        pop()
+        val articleLabel = match.groupValues[1]
+        val articleId = match.groupValues[2]
+        val boldText = match.groupValues[3]
+        when {
+            articleId.isNotBlank() -> {
+                pushStringAnnotation("article", articleId)
+                withStyle(SpanStyle(color = VoenColors.secondary, fontWeight = FontWeight.SemiBold)) {
+                    append(articleLabel)
+                }
+                pop()
+            }
+            boldText.isNotBlank() -> withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
+                append(boldText)
+            }
+        }
         cursor = match.range.last + 1
     }
     append(text.substring(cursor))

@@ -65,12 +65,28 @@ class BoardStore(private val context: Context) {
     }
 
     suspend fun save(snapshot: BoardSnapshot) {
+        val safeNodes = snapshot.nodes.take(MAX_NODES).map { node ->
+            node.copy(
+                title = node.title.take(MAX_TITLE_LENGTH),
+                text = node.text.take(MAX_TEXT_LENGTH),
+                x = node.x.takeIf { it.isFinite() }?.coerceIn(-MAX_COORDINATE, MAX_COORDINATE) ?: 0f,
+                y = node.y.takeIf { it.isFinite() }?.coerceIn(-MAX_COORDINATE, MAX_COORDINATE) ?: 0f
+            )
+        }
+        val nodeIds = safeNodes.map { it.id }.toSet()
+        val safeEdges = snapshot.edges
+            .asSequence()
+            .filter { it.from in nodeIds && it.to in nodeIds && it.from != it.to }
+            .distinct()
+            .take(MAX_EDGES)
+            .toList()
+
         context.boardDataStore.edit { preferences ->
-            preferences[NODES_KEY] = encodeNodes(snapshot.nodes)
-            preferences[EDGES_KEY] = encodeEdges(snapshot.edges)
-            preferences[SCALE_KEY] = snapshot.scale
-            preferences[PAN_X_KEY] = snapshot.panX
-            preferences[PAN_Y_KEY] = snapshot.panY
+            preferences[NODES_KEY] = encodeNodes(safeNodes)
+            preferences[EDGES_KEY] = encodeEdges(safeEdges)
+            preferences[SCALE_KEY] = snapshot.scale.takeIf { it.isFinite() }?.coerceIn(MIN_SCALE, MAX_SCALE) ?: 1f
+            preferences[PAN_X_KEY] = snapshot.panX.takeIf { it.isFinite() }?.coerceIn(-MAX_COORDINATE, MAX_COORDINATE) ?: 0f
+            preferences[PAN_Y_KEY] = snapshot.panY.takeIf { it.isFinite() }?.coerceIn(-MAX_COORDINATE, MAX_COORDINATE) ?: 0f
             preferences[INITIALIZED_KEY] = true
         }
     }
@@ -99,6 +115,13 @@ class BoardStore(private val context: Context) {
         private val PAN_X_KEY = floatPreferencesKey("pan_x")
         private val PAN_Y_KEY = floatPreferencesKey("pan_y")
         private val INITIALIZED_KEY = booleanPreferencesKey("initialized")
+        private const val MAX_NODES = 100
+        private const val MAX_EDGES = 250
+        private const val MAX_TITLE_LENGTH = 120
+        private const val MAX_TEXT_LENGTH = 2_000
+        private const val MAX_COORDINATE = 5_000f
+        private const val MIN_SCALE = 0.55f
+        private const val MAX_SCALE = 2.4f
 
         private fun decodeNodes(raw: String?): List<NoteNode> = runCatching {
             if (raw.isNullOrBlank()) return emptyList()
@@ -106,7 +129,18 @@ class BoardStore(private val context: Context) {
             buildList {
                 for (index in 0 until json.length()) {
                     val item = json.getJSONObject(index)
-                    add(NoteNode(item.getString("id"), item.getString("title"), item.getString("text"), item.getDouble("x").toFloat(), item.getDouble("y").toFloat(), item.optString("color", "green")))
+                    if (index < MAX_NODES) {
+                        add(
+                            NoteNode(
+                                item.getString("id"),
+                                item.getString("title").take(MAX_TITLE_LENGTH),
+                                item.getString("text").take(MAX_TEXT_LENGTH),
+                                item.getDouble("x").toFloat().takeIf { it.isFinite() }?.coerceIn(-MAX_COORDINATE, MAX_COORDINATE) ?: 0f,
+                                item.getDouble("y").toFloat().takeIf { it.isFinite() }?.coerceIn(-MAX_COORDINATE, MAX_COORDINATE) ?: 0f,
+                                item.optString("color", "green")
+                            )
+                        )
+                    }
                 }
             }
         }.getOrDefault(emptyList())
@@ -117,7 +151,7 @@ class BoardStore(private val context: Context) {
             buildList {
                 for (index in 0 until json.length()) {
                     val item = json.getJSONObject(index)
-                    add(DiagramEdge(item.getString("from"), item.getString("to")))
+                    if (index < MAX_EDGES) add(DiagramEdge(item.getString("from"), item.getString("to")))
                 }
             }
         }.getOrDefault(emptyList())

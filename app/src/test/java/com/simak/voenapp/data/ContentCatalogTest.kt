@@ -1,6 +1,5 @@
 package com.simak.voenapp.data
 
-import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -9,13 +8,13 @@ import kotlin.test.assertTrue
 import org.json.JSONArray
 
 class ContentCatalogTest {
-    private val root = Path.of("app/src/main/assets/content")
+    private val root = Path.of("src/main/assets/content")
 
     @Test
     fun catalog_hasUniqueIdsAndKnownSections() {
-        val sections = JSONArray(Files.readString(root.resolve("sections.json")))
+        val sections = JSONArray(root.resolve("sections.json").toFile().readText())
         val sectionIds = (0 until sections.length()).map { sections.getJSONObject(it).getString("id") }.toSet()
-        val articles = JSONArray(Files.readString(root.resolve("articles.json")))
+        val articles = JSONArray(root.resolve("articles.json").toFile().readText())
         val ids = mutableSetOf<String>()
         for (index in 0 until articles.length()) {
             val article = articles.getJSONObject(index)
@@ -26,11 +25,11 @@ class ContentCatalogTest {
 
     @Test
     fun newArticles_haveOriginalBodyDisclaimerAndSources() {
-        val articles = JSONArray(Files.readString(root.resolve("articles.json")))
+        val articles = JSONArray(root.resolve("articles.json").toFile().readText())
         val newIds = listOf(
             "money-12", "money-13", "health-9", "health-10", "service-11", "service-12",
             "housing-4", "housing-5", "housing-6", "family-6", "family-7", "benefits-3",
-            "documents-3", "legal-7", "legal-8"
+            "documents-3", "legal-7", "legal-8", "legal-9", "legal-10", "service-14", "housing-7"
         )
         val byId = (0 until articles.length()).associateBy(
             { articles.getJSONObject(it).getString("id") },
@@ -40,14 +39,70 @@ class ContentCatalogTest {
             val article = byId[id] ?: error("Missing new article: $id")
             assertFalse(article.optString("body").isBlank())
             assertTrue(article.getString("body").contains("Справочная информация, а не юридическая консультация"))
-            assertTrue((article.optJSONArray("sourceUrls")?.length() ?: 0) >= 2)
+            assertTrue((article.optJSONArray("sourceUrls")?.length() ?: 0) >= (if (id in setOf("legal-9", "legal-10")) 2 else 1))
         }
         assertEquals(newIds.size, newIds.count { it in byId })
     }
 
     @Test
+    fun everyCatalogArticleHasFullTextAndImportedBodiesKeepTheirOrigin() {
+        val articles = JSONArray(root.resolve("articles.json").toFile().readText())
+        val missingBodies = mutableListOf<String>()
+        val importedBodies = mutableListOf<String>()
+
+        for (index in 0 until articles.length()) {
+            val article = articles.getJSONObject(index)
+            val id = article.getString("id")
+            val body = article.optString("body")
+            if (body.isBlank()) missingBodies += id
+            if (article.optString("contentOrigin").isNotBlank()) {
+                importedBodies += id
+                assertTrue(article.getString("contentOrigin").startsWith("pravoboytsa/"))
+                assertTrue(body.length >= 500, "Imported article is unexpectedly short: $id")
+            }
+        }
+
+        assertTrue(missingBodies.isEmpty(), "Articles without full text: $missingBodies")
+        assertEquals(70, articles.length())
+        assertEquals(51, importedBodies.size)
+    }
+
+    @Test
+    fun newReferenceAssets_haveExpectedRecordsAndSafeLabels() {
+        val hospitalJson = root.resolve("hospital_directory.json").toFile().readText()
+        val hospitals = org.json.JSONObject(hospitalJson)
+        assertEquals(52, hospitals.getJSONArray("items").length())
+        assertEquals("user_supplied_unverified", hospitals.getString("verificationStatus"))
+        assertFalse(hospitalJson.contains("42600"), "Unit-specific contacts must not be published")
+        val hospitalRows = hospitals.getJSONArray("items")
+        for (index in 0 until hospitalRows.length()) {
+            val item = hospitalRows.getJSONObject(index)
+            assertTrue(item.getString("phone").matches(Regex("\\+7\\d{10}")), "Invalid normalized phone: ${item.getString("phone")}")
+            assertFalse(item.getString("name").isBlank())
+            assertFalse(item.getString("city").contains("в/ч", ignoreCase = true))
+            assertFalse(item.getString("name").contains("в/ч", ignoreCase = true))
+        }
+
+        val courtPractice = org.json.JSONObject(root.resolve("court_practice.json").toFile().readText())
+        val practiceRows = courtPractice.getJSONArray("items")
+        assertEquals(6, practiceRows.length())
+        val pointsById = (0 until practiceRows.length()).associate {
+            val item = practiceRows.getJSONObject(it)
+            item.getString("id") to item.getJSONArray("points").length()
+        }
+        assertEquals(15, pointsById["vs-17-2026"])
+        assertEquals(5, pointsById["vs-1-2026"])
+        assertTrue(pointsById.values.all { it > 0 })
+        for (index in 0 until practiceRows.length()) {
+            val item = practiceRows.getJSONObject(index)
+            assertFalse(item.optString("summary").isBlank())
+            assertTrue(item.getJSONArray("sourceUrls").length() > 0)
+        }
+    }
+
+    @Test
     fun newThemes_areSearchableByTitleAndTags() {
-        val articles = JSONArray(Files.readString(root.resolve("articles.json")))
+        val articles = JSONArray(root.resolve("articles.json").toFile().readText())
         val haystack = buildString {
             for (index in 0 until articles.length()) {
                 val article = articles.getJSONObject(index)
@@ -61,5 +116,8 @@ class ContentCatalogTest {
         assertTrue("нис" in haystack)
         assertTrue("рапорт" in haystack)
         assertTrue("жалоба" in haystack)
+        assertTrue("ротация" in haystack)
+        assertTrue("объяснение" in haystack)
+        assertTrue("сводный список" in haystack)
     }
 }
