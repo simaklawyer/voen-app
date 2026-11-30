@@ -44,7 +44,7 @@ private val navigatorStages = listOf(
 )
 
 @Composable
-fun NavigatorScreen(repository: ContentRepository, onOpenArticle: (String) -> Unit, onOpenCase: () -> Unit) {
+fun NavigatorScreen(repository: ContentRepository, onOpenArticle: (String) -> Unit, onOpenCase: (Int) -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     var matches by remember { mutableStateOf(emptyList<IntentMatch>()) }
     var results by remember { mutableStateOf(emptyList<ArticleMeta>()) }
@@ -86,7 +86,7 @@ fun NavigatorScreen(repository: ContentRepository, onOpenArticle: (String) -> Un
                         val article = repository.articles.firstOrNull { it.id == id }
                         if (article != null) Text(article.title, Modifier.fillMaxWidth().clickable { onOpenArticle(id) }.padding(vertical = 5.dp), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium)
                     }
-                    Button(onClick = onOpenCase, modifier = Modifier.fillMaxWidth()) { Text("Сохранить этап в «Моё дело»") }
+                    Button(onClick = { onOpenCase(selectedStage) }, modifier = Modifier.fillMaxWidth()) { Text("Сохранить этап в «Моё дело»") }
                 }
             }
         }
