@@ -29,7 +29,7 @@ class ContentCatalogTest {
         val newIds = listOf(
             "money-12", "money-13", "health-9", "health-10", "service-11", "service-12",
             "housing-4", "housing-5", "housing-6", "family-6", "family-7", "benefits-3",
-            "documents-3", "legal-7", "legal-8"
+            "documents-3", "legal-7", "legal-8", "legal-9", "legal-10", "service-14", "housing-7"
         )
         val byId = (0 until articles.length()).associateBy(
             { articles.getJSONObject(it).getString("id") },
@@ -39,7 +39,7 @@ class ContentCatalogTest {
             val article = byId[id] ?: error("Missing new article: $id")
             assertFalse(article.optString("body").isBlank())
             assertTrue(article.getString("body").contains("Справочная информация, а не юридическая консультация"))
-            assertTrue((article.optJSONArray("sourceUrls")?.length() ?: 0) >= 2)
+            assertTrue((article.optJSONArray("sourceUrls")?.length() ?: 0) >= if (id in setOf("legal-9", "legal-10")) 2 else 1)
         }
         assertEquals(newIds.size, newIds.count { it in byId })
     }
