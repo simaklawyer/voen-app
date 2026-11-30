@@ -1,0 +1,8 @@
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/brand_forest" />
+    <foreground>
+        <inset
+            android:drawable="@drawable/ic_brand_emblem"
+            android:inset="10dp" />
+    </foreground>
+</adaptive-icon>
