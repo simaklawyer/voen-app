@@ -15,6 +15,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -24,9 +25,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.simak.voenapp.data.DocumentDraftStore
 import com.simak.voenapp.ui.components.PremiumCard
 import com.simak.voenapp.ui.components.SectionEyebrow
 import com.simak.voenapp.ui.theme.VoenColors
+import kotlinx.coroutines.launch
 
 private data class DocumentTemplate(val id: String, val title: String, val summary: String, val request: String, val note: String)
 private val documentTemplates = listOf(
@@ -46,8 +49,11 @@ private val documentTemplates = listOf(
 @Composable
 fun DocumentsScreen() {
     val context = LocalContext.current
+    val draftStore = remember(context) { DocumentDraftStore(context) }
+    val scope = rememberCoroutineScope()
     var selectedId by rememberSaveable { mutableStateOf(documentTemplates.first().id) }
     val values = remember { mutableStateMapOf<String, String>() }
+    LaunchedEffect(draftStore) { values.putAll(draftStore.loadDraft()) }
     var preview by rememberSaveable { mutableStateOf(false) }
     val template = documentTemplates.first { it.id == selectedId }
     val fields = listOf(
@@ -120,7 +126,10 @@ fun DocumentsScreen() {
                         fields.forEach { (id, label) ->
                             OutlinedTextField(
                                 value = values[id].orEmpty(),
-                                onValueChange = { values[id] = it.take(4000) },
+                                onValueChange = { newValue ->
+                                    values[id] = newValue.take(4000)
+                                    scope.launch { draftStore.saveDraft(values.toMap()) }
+                                },
                                 modifier = Modifier.fillMaxWidth(),
                                 label = { Text(label) },
                                 minLines = if (id == "facts" || id == "attachments") 3 else 1,
@@ -128,6 +137,7 @@ fun DocumentsScreen() {
                             )
                         }
                         Button(onClick = { preview = true }, modifier = Modifier.fillMaxWidth()) { Text("Сформировать документ") }
+                        TextButton(onClick = { values.clear(); scope.launch { draftStore.clearDraft() } }) { Text("Очистить сохранённый черновик") }
                     }
                 }
             }
