@@ -69,17 +69,29 @@ class ContentCatalogTest {
 
     @Test
     fun newReferenceAssets_haveExpectedRecordsAndSafeLabels() {
-        val hospitals = org.json.JSONObject(root.resolve("hospital_directory.json").toFile().readText())
+        val hospitalJson = root.resolve("hospital_directory.json").toFile().readText()
+        val hospitals = org.json.JSONObject(hospitalJson)
         assertEquals(52, hospitals.getJSONArray("items").length())
         assertEquals("user_supplied_unverified", hospitals.getString("verificationStatus"))
-        val courtPractice = org.json.JSONObject(root.resolve("court_practice.json").toFile().readText())
-        assertEquals(6, courtPractice.getJSONArray("items").length())
+        assertFalse(hospitalJson.contains("42600"), "Unit-specific contacts must not be published")
         val hospitalRows = hospitals.getJSONArray("items")
         for (index in 0 until hospitalRows.length()) {
             val item = hospitalRows.getJSONObject(index)
-            assertTrue(item.getString("phone").startsWith("+"))
-            assertFalse(item.getString("city").startsWith("в/ч"))
+            assertTrue(item.getString("phone").startsWith("+7"))
+            assertFalse(item.getString("city").contains("в/ч", ignoreCase = true))
+            assertFalse(item.getString("name").contains("в/ч", ignoreCase = true))
         }
+
+        val courtPractice = org.json.JSONObject(root.resolve("court_practice.json").toFile().readText())
+        val practiceRows = courtPractice.getJSONArray("items")
+        assertEquals(6, practiceRows.length())
+        val pointsById = (0 until practiceRows.length()).associate {
+            val item = practiceRows.getJSONObject(it)
+            item.getString("id") to item.getJSONArray("points").length()
+        }
+        assertEquals(15, pointsById["vs-17-2026"])
+        assertEquals(5, pointsById["vs-1-2026"])
+        assertTrue(pointsById.values.all { it > 0 })
     }
 
     @Test
