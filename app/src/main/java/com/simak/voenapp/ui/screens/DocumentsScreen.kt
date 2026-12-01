@@ -360,9 +360,7 @@ fun DocumentsScreen() {
                         Text(selectedTemplate.prepare, color = VoenColors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                         Text("Важно", style = MaterialTheme.typography.titleSmall)
                         Text(selectedTemplate.caution, color = VoenColors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                        Button(onClick = { preview = false; selectedCategory = "Все"; query = "" }, modifier = Modifier.fillMaxWidth()) {
-                            Text("Заполнить выбранный документ")
-                        }
+                        Text("Форма заполнения расположена ниже.", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
