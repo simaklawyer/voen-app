@@ -14,7 +14,7 @@ class ContentRepository private constructor(
     fun articlesForSection(sectionId: String): List<ArticleMeta> = articles.filter { it.sectionId == sectionId }
 
     fun article(articleId: String): Article? = articles.firstOrNull { it.id == articleId }?.let { meta ->
-        Article(meta = meta, body = meta.body.ifBlank { markdownBody(meta, relatedArticles(articleId, 1).firstOrNull()) })
+        Article(meta = meta, body = meta.body)
     }
 
     fun relatedArticles(articleId: String, limit: Int = 4): List<ArticleMeta> {
@@ -24,7 +24,7 @@ class ContentRepository private constructor(
             .map { candidate ->
                 val sharedTags = source.tags.count { it in candidate.tags }
                 val sameSection = if (source.sectionId == candidate.sectionId) 2 else 0
-                candidate to sharedTags + sameSection
+                candidate to (sharedTags + sameSection)
             }
             .filter { it.second > 0 }
             .sortedByDescending { it.second }
@@ -40,8 +40,8 @@ class ContentRepository private constructor(
             val title = normalize(article.title)
             val summary = normalize(article.summary)
             val tags = article.tags.joinToString(" ").let(::normalize)
-            val score = queryTokens.sumOf { token ->
-                when {
+            val score = queryTokens.fold(0) { total, token ->
+                total + when {
                     title.contains(token) -> 3
                     summary.contains(token) || tags.contains(token) -> 1
                     else -> 0
@@ -72,22 +72,6 @@ class ContentRepository private constructor(
 
     companion object {
         private val STOP_WORDS = setOf("как", "что", "это", "для", "при", "или", "куда", "если", "после", "вас", "ваш", "есть", "по", "на", "из", "и", "в", "с")
-
-        private fun markdownBody(meta: ArticleMeta, related: ArticleMeta?): String = """
-            ## Коротко
-            ${meta.summary}.
-
-            ## Что важно знать
-            Начните с проверки документов и зафиксируйте обстоятельства ситуации. Сохраняйте копии обращений, ответы ведомств и даты подачи.
-
-            - Проверьте основания и сроки.
-            - Соберите подтверждающие документы.
-            - Подайте обращение письменно и сохраните подтверждение.
-
-            ## Следующий шаг
-            Если вопрос связан с другим этапом службы, откройте материал из блока «Читайте также» и сравните порядок действий.
-            ${related?.let { "Подробнее: [${it.title}](article:${it.id})." } ?: ""}
-        """.trimIndent()
 
         fun fromAssets(context: Context): ContentRepository {
             val sections = context.assets.open("content/sections.json").bufferedReader().use { reader ->

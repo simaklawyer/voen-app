@@ -1,3 +1,5 @@
 <resources>
-    <string name="app_name">Воен-app</string>
+    <string name="app_name">ВоенПраво</string>
+    <string name="app_brand">ВоенПраво</string>
+    <string name="app_tagline">Знай свои права!</string>
 </resources>

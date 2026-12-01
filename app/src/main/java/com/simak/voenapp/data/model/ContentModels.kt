@@ -21,7 +21,7 @@ data class ArticleMeta(
 
 data class Article(
     val meta: ArticleMeta,
-    val body: String = meta.body.ifBlank { "Материал готовится к публикации. Следите за обновлениями каталога." }
+    val body: String = meta.body
 )
 
 data class NoteNode(

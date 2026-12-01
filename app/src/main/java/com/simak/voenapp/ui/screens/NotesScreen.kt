@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -47,7 +48,6 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.consume
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -97,12 +97,19 @@ fun NotesScreen() {
     }
 
     Box(Modifier.fillMaxSize().background(VoenColors.background)) {
-        Column(Modifier.fillMaxSize().padding(start = 20.dp, top = 54.dp, end = 20.dp)) {
+        Column(Modifier.fillMaxSize().padding(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 16.dp)) {
             SectionEyebrow("Рабочее поле")
             Text("Заметки и схемы", style = MaterialTheme.typography.headlineLarge)
-            Text("Сохраняется автоматически на этом устройстве", color = VoenColors.onSurfaceVariant, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp))
+            Text("Сохраняется локально на этом устройстве · карточек: ${nodes.size}/100", color = VoenColors.onSurfaceVariant, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp))
+            if (nodes.size >= 100) Text("Достигнут лимит карточек. Удалите ненужную, чтобы добавить новую.", color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+            Text(
+                "Не вносите сведения, составляющие государственную или служебную тайну, и избыточные персональные данные.",
+                color = MaterialTheme.colorScheme.error,
+                fontSize = 12.sp,
+                modifier = Modifier.padding(top = 6.dp)
+            )
             Surface(
-                modifier = Modifier.fillMaxSize().padding(top = 18.dp),
+                modifier = Modifier.weight(1f).fillMaxWidth().padding(top = 18.dp),
                 shape = RoundedCornerShape(26.dp),
                 color = MaterialTheme.colorScheme.surface,
                 tonalElevation = 2.dp
@@ -113,13 +120,14 @@ fun NotesScreen() {
                         pan += gesturePan
                     }
                 }) {
-                    Canvas(Modifier.fillMaxSize().graphicsLayer {
+                    Box(Modifier.fillMaxSize().graphicsLayer {
                         translationX = pan.x
                         translationY = pan.y
                         scaleX = scale
                         scaleY = scale
                         transformOrigin = TransformOrigin(0f, 0f)
                     }) {
+                    Canvas(Modifier.fillMaxSize()) {
                         val byId = nodes.associateBy { it.id }
                         edges.forEach { edge ->
                             val from = byId[edge.from] ?: return@forEach
@@ -130,13 +138,14 @@ fun NotesScreen() {
                     nodes.forEach { node ->
                         NoteCard(node, selectedId == node.id, onSelect = {
                             if (linkMode && selectedId != null && selectedId != node.id) {
-                                if (edges.none { it.from == selectedId && it.to == node.id }) edges.add(DiagramEdge(selectedId!!, node.id))
+                                if (edges.size < 250 && edges.none { (it.from == selectedId && it.to == node.id) || (it.from == node.id && it.to == selectedId) }) edges.add(DiagramEdge(selectedId!!, node.id))
                                 linkMode = false
                             } else selectedId = node.id
                         }, onMove = { dx, dy ->
                             val index = nodes.indexOfFirst { it.id == node.id }
                             if (index >= 0) nodes[index] = nodes[index].copy(x = node.x + dx / scale, y = node.y + dy / scale)
-                        }, modifier = Modifier.graphicsLayer { translationX = pan.x; translationY = pan.y; scaleX = scale; scaleY = scale })
+                        }, modifier = Modifier)
+                    }
                     }
                     Surface(Modifier.align(Alignment.TopEnd).padding(12.dp), shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.94f)) {
                         Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -160,10 +169,12 @@ fun NotesScreen() {
             }
         }
         FloatingActionButton(onClick = {
-            val id = "note-${UUID.randomUUID()}"
-            nodes.add(NoteNode(id, "Новая заметка", "Добавьте мысль", 80f + nodes.size * 18f, 300f, "purple"))
-            selectedId = id
-        }, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 22.dp, bottom = 92.dp), containerColor = MaterialTheme.colorScheme.primary) {
+            if (nodes.size < 100) {
+                val id = "note-${UUID.randomUUID()}"
+                nodes.add(NoteNode(id, "Новая заметка", "Добавьте мысль", 80f + nodes.size * 18f, 300f, "purple"))
+                selectedId = id
+            }
+        }, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 22.dp, bottom = 16.dp), containerColor = MaterialTheme.colorScheme.primary) {
             Icon(Icons.Outlined.Add, "Добавить заметку")
         }
         editingNode?.let { node ->
@@ -172,8 +183,8 @@ fun NotesScreen() {
                 title = { Text("Редактировать заметку") },
                 text = {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        OutlinedTextField(value = editTitle, onValueChange = { editTitle = it }, label = { Text("Заголовок") }, singleLine = true)
-                        OutlinedTextField(value = editText, onValueChange = { editText = it }, label = { Text("Текст") }, minLines = 3)
+                        OutlinedTextField(value = editTitle, onValueChange = { editTitle = it.take(120) }, label = { Text("Заголовок") }, singleLine = true)
+                        OutlinedTextField(value = editText, onValueChange = { editText = it.take(2000) }, label = { Text("Текст") }, minLines = 3)
                     }
                 },
                 confirmButton = {

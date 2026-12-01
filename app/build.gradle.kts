@@ -4,6 +4,19 @@ plugins {
     alias(libs.plugins.compose.compiler)
 }
 
+val yandexAppOpenAdUnitId = providers.gradleProperty("YANDEX_APP_OPEN_AD_UNIT_ID")
+    .orElse(providers.environmentVariable("YANDEX_APP_OPEN_AD_UNIT_ID"))
+    .orNull
+    .orEmpty()
+
+val releaseStoreFile = providers.environmentVariable("RELEASE_STORE_FILE").orNull
+val releaseStorePassword = providers.environmentVariable("RELEASE_STORE_PASSWORD").orNull
+val releaseKeyAlias = providers.environmentVariable("RELEASE_KEY_ALIAS").orNull
+val releaseKeyPassword = providers.environmentVariable("RELEASE_KEY_PASSWORD").orNull
+val hasReleaseSigning = listOf(
+    releaseStoreFile, releaseStorePassword, releaseKeyAlias, releaseKeyPassword
+).all { !it.isNullOrBlank() }
+
 android {
     namespace = "com.simak.voenapp"
     compileSdk = 35
@@ -13,11 +26,46 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
     }
 
     buildFeatures {
         compose = true
+        buildConfig = true
+    }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(releaseStoreFile!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            buildConfigField("String", "YANDEX_APP_OPEN_AD_UNIT_ID", "\"demo-appopenad-yandex\"")
+            buildConfigField("boolean", "YANDEX_ADS_ENABLED", "true")
+        }
+        release {
+            isMinifyEnabled = false
+            buildConfigField(
+                "String",
+                "YANDEX_APP_OPEN_AD_UNIT_ID",
+                "\"${yandexAppOpenAdUnitId}\""
+            )
+            buildConfigField(
+                "boolean",
+                "YANDEX_ADS_ENABLED",
+                yandexAppOpenAdUnitId.isNotBlank().toString()
+            )
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
     }
 
     compileOptions {
@@ -32,9 +80,12 @@ android {
 
 dependencies {
     testImplementation(kotlin("test"))
+    testImplementation("org.json:json:20260814")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.lifecycle.process)
+    implementation(libs.yandex.mobileads)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)

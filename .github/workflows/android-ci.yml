@@ -1,0 +1,76 @@
+name: Android CI
+
+on:
+  push:
+    branches:
+      - main
+      - "fix/**"
+      - "release/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Tests and Android build variants
+    runs-on: ubuntu-latest
+    env:
+      YANDEX_APP_OPEN_AD_UNIT_ID: ${{ secrets.YANDEX_APP_OPEN_AD_UNIT_ID }}
+      RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+      RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+      RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+      RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5.0.2
+        with:
+          gradle-version: "8.9"
+
+      - name: Prepare optional release signing key
+        shell: bash
+        run: |
+          if [ -n "$RELEASE_KEYSTORE_BASE64" ]; then
+            printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/voen-release.jks"
+            echo "RELEASE_STORE_FILE=$RUNNER_TEMP/voen-release.jks" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Release signing secrets are not configured. Release artifacts will be unsigned and must not be uploaded to RuStore."
+          fi
+
+      - name: Run unit tests
+        run: gradle --no-daemon testDebugUnitTest
+
+      - name: Assemble debug APK
+        run: gradle --no-daemon assembleDebug
+
+      - name: Assemble release APK and AAB
+        run: gradle --no-daemon assembleRelease bundleRelease
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: voen-app-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Upload release candidates
+        uses: actions/upload-artifact@v4
+        with:
+          name: voen-app-release-candidate
+          path: |
+            app/build/outputs/apk/release/*.apk
+            app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
