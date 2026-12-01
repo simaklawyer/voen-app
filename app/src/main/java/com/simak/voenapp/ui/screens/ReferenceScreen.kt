@@ -2,7 +2,8 @@ package com.simak.voenapp.ui.screens
 
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -35,6 +36,7 @@ import org.json.JSONObject
 
 private data class HospitalEntry(val region: String, val city: String, val name: String, val phone: String)
 private data class PracticeEntry(val id: String, val title: String, val date: String, val court: String, val kind: String, val summary: String, val points: List<String>, val urls: List<String>)
+private data class LegalAct(val id: String, val category: String, val title: String, val revision: String, val summary: String, val url: String)
 
 private fun loadJsonAsset(context: android.content.Context, name: String): JSONObject =
     JSONObject(context.assets.open("content/$name").bufferedReader().use { it.readText() })
@@ -64,6 +66,15 @@ fun ReferenceScreen() {
             )
         }
     }
+    val legalRoot = remember(context) { loadJsonAsset(context, "legal_sources.json") }
+    val legalActs = remember(legalRoot) {
+        val array = legalRoot.getJSONArray("items")
+        (0 until array.length()).map { i ->
+            val item = array.getJSONObject(i)
+            LegalAct(item.optString("id"), item.optString("category"), item.optString("title"),
+                item.optString("revision"), item.optString("summary"), item.optString("url"))
+        }
+    }
     var tab by rememberSaveable { mutableStateOf(0) }
     var query by rememberSaveable { mutableStateOf("") }
     var expandedId by rememberSaveable { mutableStateOf<String?>(null) }
@@ -71,20 +82,32 @@ fun ReferenceScreen() {
     Column(Modifier.fillMaxSize()) {
         Column(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SectionEyebrow("СПРАВОЧНИК")
-            Text("Медицинские контакты и судебная практика", style = MaterialTheme.typography.headlineLarge)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("Медконтакты", "Практика", "Фонд").forEachIndexed { index, label ->
+            Text("Нормы права, судебная практика и контакты", style = MaterialTheme.typography.headlineLarge)
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                listOf("Медконтакты", "Практика", "Фонд", "Законы").forEachIndexed { index, label ->
                     Surface(
                         onClick = { tab = index; query = ""; expandedId = null },
                         color = if (tab == index) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
                         shape = RoundedCornerShape(14.dp)
-                    ) { Text(label, modifier = Modifier.padding(horizontal = 13.dp, vertical = 10.dp), color = if (tab == index) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.labelLarge) }
+                    ) {
+                        Text(label, modifier = Modifier.padding(horizontal = 13.dp, vertical = 10.dp),
+                            color = if (tab == index) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelLarge)
+                    }
                 }
             }
             if (tab != 2) {
                 OutlinedTextField(
                     value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
-                    singleLine = true, placeholder = { Text(if (tab == 0) "Город, регион или учреждение" else "Название, номер или тема") },
+                    singleLine = true,
+                    placeholder = { Text(when (tab) {
+                        0 -> "Город, регион или учреждение"
+                        1 -> "Название, номер или тема"
+                        else -> "Название закона или правовая тема"
+                    }) },
                     shape = RoundedCornerShape(14.dp)
                 )
             }
@@ -97,7 +120,8 @@ fun ReferenceScreen() {
                 LazyColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     item {
                         PremiumCard(modifier = Modifier.fillMaxWidth()) {
-                            Text("Важно: номера перенесены из пользовательской таблицы. Их актуальность и принадлежность учреждениям не подтверждены. Перед звонком проверьте номер через официальный источник.", modifier = Modifier.padding(14.dp), color = VoenColors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                            Text("Важно: номера перенесены из пользовательской таблицы. Их актуальность и принадлежность учреждению не подтверждены. Перед звонком проверьте номер через официальный источник.",
+                                modifier = Modifier.padding(14.dp), color = VoenColors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                         }
                     }
                     item { SectionEyebrow("НАЙДЕНО · ${filtered.size}") }
@@ -128,11 +152,11 @@ fun ReferenceScreen() {
                                 Text(item.court, color = VoenColors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                                 Text(item.summary, style = MaterialTheme.typography.bodyMedium)
                                 if (expandedId == item.id) {
-                                    item.points.forEachIndexed { index, point ->
-                                        Text("${index + 1}. $point", style = MaterialTheme.typography.bodySmall)
-                                    }
+                                    item.points.forEachIndexed { index, point -> Text("${index + 1}. $point", style = MaterialTheme.typography.bodySmall) }
                                     item.urls.forEachIndexed { index, url ->
-                                        TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }) { Text(if (index == 0) "Открыть судебный акт" else "Дополнительный источник") }
+                                        TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }) {
+                                            Text(if (index == 0) "Открыть судебный акт" else "Дополнительный источник")
+                                        }
                                     }
                                 }
                                 TextButton(onClick = { expandedId = if (expandedId == item.id) null else item.id }) {
@@ -142,21 +166,51 @@ fun ReferenceScreen() {
                         }
                     }
                     if (filtered.isEmpty()) item { Text("По запросу ничего не найдено.", color = VoenColors.onSurfaceVariant) }
-                    item { Text("Аннотации не заменяют полный судебный акт. Выводы относятся к конкретным обстоятельствам рассмотренных дел.", color = VoenColors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall) }
+                    item { Text("Аннотации не заменяют полный судебный акт. Выводы относятся к конкретным обстоятельствам рассмотренных дел.",
+                        color = VoenColors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall) }
                 }
             }
-            else -> {
+            2 -> {
                 LazyColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     item {
                         PremiumCard(modifier = Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text("Государственный фонд «Защитники Отечества»", style = MaterialTheme.typography.titleLarge)
-                                Text("Фонд оказывает поддержку ветеранам и членам семей погибших. Адрес и телефон регионального филиала лучше проверять на официальной странице — сведения могут обновляться.", color = VoenColors.onSurfaceVariant)
-                                Button(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://fzo.gov.ru/filialy-v-regionah/"))) }, modifier = Modifier.fillMaxWidth()) { Text("Найти филиал в своём регионе") }
+                                Text("Фонд оказывает поддержку ветеранам и членам семей погибших. Адрес и телефон регионального филиала лучше проверять на официальной странице — сведения могут обновляться.",
+                                    color = VoenColors.onSurfaceVariant)
+                                Button(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://fzo.gov.ru/filialy-v-regionah/"))) }, modifier = Modifier.fillMaxWidth()) {
+                                    Text("Найти филиал в своём регионе")
+                                }
                                 TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://fzo.gov.ru/"))) }) { Text("Официальный сайт фонда") }
                             }
                         }
                     }
+                }
+            }
+            else -> {
+                val filtered = legalActs.filter {
+                    "${it.category} ${it.title} ${it.revision} ${it.summary}".lowercase().replace('ё','е').contains(normalized)
+                }
+                LazyColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    item {
+                        PremiumCard(modifier = Modifier.fillMaxWidth()) {
+                            Text(legalRoot.optString("notice"), modifier = Modifier.padding(14.dp),
+                                color = VoenColors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                    item { SectionEyebrow("НОРМАТИВНЫЕ АКТЫ · ${filtered.size}") }
+                    items(filtered, key = { it.id }) { act ->
+                        PremiumCard(modifier = Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                Text(act.category.uppercase(), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
+                                Text(act.title, style = MaterialTheme.typography.titleMedium)
+                                Text(act.revision, color = VoenColors.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                                Text(act.summary, style = MaterialTheme.typography.bodySmall)
+                                TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(act.url))) }) { Text("Открыть текст документа") }
+                            }
+                        }
+                    }
+                    if (filtered.isEmpty()) item { Text("По запросу ничего не найдено.", color = VoenColors.onSurfaceVariant) }
                 }
             }
         }
