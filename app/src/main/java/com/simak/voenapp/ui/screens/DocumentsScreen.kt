@@ -368,7 +368,7 @@ fun DocumentsScreen() {
                 PremiumCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text("Заполните сведения", style = MaterialTheme.typography.titleLarge)
-                        Text("Черновики сохраняются локально на этом устройстве без отдельного шифрования. Не вводите пароли, банковские реквизиты, сведения о здоровье, государственную или служебную тайну, если это не требуется для конкретного документа.", color = VoenColors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                        Text("Черновики сохраняются локально на этом устройстве без отдельного шифрования. Не храните здесь пароли, банковские реквизиты и сведения, составляющие государственную или служебную тайну. Медицинские и иные чувствительные сведения вносите только в минимально необходимом объёме.", color = VoenColors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                         documentFields.forEach { field ->
                             val currentValue = fieldValue(field.key)
                             OutlinedTextField(
