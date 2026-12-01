@@ -24,6 +24,20 @@ class ContentCatalogTest {
     }
 
     @Test
+    fun sectionArticleCounts_matchTheCatalog() {
+        val sections = JSONArray(root.resolve("sections.json").toFile().readText())
+        val articles = JSONArray(root.resolve("articles.json").toFile().readText())
+        for (index in 0 until sections.length()) {
+            val section = sections.getJSONObject(index)
+            val sectionId = section.getString("id")
+            val actualCount = (0 until articles.length()).count {
+                articles.getJSONObject(it).getString("sectionId") == sectionId
+            }
+            assertEquals(actualCount, section.getInt("count"), "Incorrect article count for section: $sectionId")
+        }
+    }
+
+    @Test
     fun newArticles_haveOriginalBodyDisclaimerAndSources() {
         val articles = JSONArray(root.resolve("articles.json").toFile().readText())
         val newIds = listOf(
