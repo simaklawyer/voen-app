@@ -32,14 +32,14 @@
     "title": "Защита прав",
     "description": "Рапорты, жалобы, прокуратура, суд",
     "icon": "⚖️",
-    "count": 13
+    "count": 14
   },
   {
     "id": "service",
     "title": "Служба",
     "description": "Контракт, увольнение, воинский учёт",
     "icon": "🪖",
-    "count": 15
+    "count": 16
   },
   {
     "id": "after",
