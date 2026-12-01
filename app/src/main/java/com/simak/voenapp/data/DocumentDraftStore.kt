@@ -46,8 +46,8 @@ class DocumentDraftStore(private val context: Context) {
 
     companion object {
         private val DRAFT_KEY = stringPreferencesKey("document_draft")
-        private const val MAX_FIELDS = 20
+        private const val MAX_FIELDS = 300
         private const val MAX_KEY_LENGTH = 80
-        private const val MAX_VALUE_LENGTH = 4_000
+        private const val MAX_VALUE_LENGTH = 5_000
     }
 }
