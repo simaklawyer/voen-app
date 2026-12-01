@@ -68,6 +68,6 @@ class AppOpenAdPolicyTest {
     )
 
     private companion object {
-        const val NOW = 10_000_000L
+        const val NOW = 20_000_000_000L
     }
 }
