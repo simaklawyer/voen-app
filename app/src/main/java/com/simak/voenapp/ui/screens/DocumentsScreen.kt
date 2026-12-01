@@ -238,6 +238,7 @@ fun DocumentsScreen() {
     var selectedId by rememberSaveable { mutableStateOf(documentTemplates.first().id) }
     var selectedCategory by rememberSaveable { mutableStateOf("Все") }
     var query by rememberSaveable { mutableStateOf("") }
+    var editing by rememberSaveable { mutableStateOf(false) }
     var preview by rememberSaveable { mutableStateOf(false) }
     val values = remember { mutableStateMapOf<String, String>() }
 
@@ -292,75 +293,77 @@ fun DocumentsScreen() {
     ) {
         item { SectionEyebrow("Конструктор обращений") }
         item { Text("Документы", style = MaterialTheme.typography.headlineLarge) }
-        item {
-            Text(
-                documentTemplates.size.toString() + " подготовленных основ · рапорты, выплаты, медицина, семья, жалобы и суд",
-                color = VoenColors.onSurfaceVariant,
-                style = MaterialTheme.typography.bodyMedium
-            )
-        }
-        item {
-            PremiumCard(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Найти документ", style = MaterialTheme.typography.titleMedium)
-                    OutlinedTextField(
-                        value = query,
-                        onValueChange = { query = it },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        label = { Text("Поиск по названию или ситуации") }
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(7.dp)
-                    ) {
-                        documentCategories.forEach { category ->
-                            FilterChip(
-                                selected = selectedCategory == category,
-                                onClick = { selectedCategory = category },
-                                label = { Text(category) }
-                            )
+        if (!editing) {
+            item {
+                Text(
+                    documentTemplates.size.toString() + " подготовленных основ · рапорты, выплаты, медицина, семья, жалобы и суд",
+                    color = VoenColors.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+            item {
+                PremiumCard(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Найти документ", style = MaterialTheme.typography.titleMedium)
+                        OutlinedTextField(
+                            value = query,
+                            onValueChange = { query = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            label = { Text("Поиск по названию или ситуации") }
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(7.dp)
+                        ) {
+                            documentCategories.forEach { category ->
+                                FilterChip(
+                                    selected = selectedCategory == category,
+                                    onClick = { selectedCategory = category },
+                                    label = { Text(category) }
+                                )
+                            }
                         }
                     }
                 }
             }
-        }
-        if (!preview) {
             item { SectionEyebrow("Выберите подходящую основу · " + filteredTemplates.size) }
             items(filteredTemplates, key = { it.id }) { template ->
-                val isSelected = selectedId == template.id
                 Surface(
-                    onClick = { selectedId = template.id; preview = false },
+                    onClick = { selectedId = template.id; editing = true; preview = false },
                     modifier = Modifier.fillMaxWidth(),
                     shape = MaterialTheme.shapes.large,
-                    color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+                    color = MaterialTheme.colorScheme.surface,
                     border = androidx.compose.foundation.BorderStroke(
-                        if (isSelected) 1.5.dp else 1.dp,
-                        if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+                        1.dp,
+                        MaterialTheme.colorScheme.outlineVariant
                     )
                 ) {
                     Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text(template.category.uppercase(), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
                         Text(template.title, style = MaterialTheme.typography.titleMedium)
                         Text(template.summary, color = VoenColors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                        if (isSelected) Text("Выбрано · заполнить шаблон", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
+                        Text("Открыть шаблон", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
                     }
                 }
             }
             if (filteredTemplates.isEmpty()) item {
                 Text("По этому запросу ничего не найдено. Измените формулировку или выберите категорию «Все».", color = VoenColors.onSurfaceVariant)
             }
+        } else if (!preview) {
+            item {
+                TextButton(onClick = { editing = false }) { Text("← Все шаблоны") }
+            }
             item {
                 PremiumCard(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-                        SectionEyebrow("Выбранный шаблон")
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SectionEyebrow(selectedTemplate.category.uppercase())
                         Text(selectedTemplate.title, style = MaterialTheme.typography.titleLarge)
                         Text(selectedTemplate.whenToUse, color = VoenColors.onSurfaceVariant)
                         Text("Что подготовить", style = MaterialTheme.typography.titleSmall)
                         Text(selectedTemplate.prepare, color = VoenColors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                        Text("Важно", style = MaterialTheme.typography.titleSmall)
+                        Text("Важное ограничение", style = MaterialTheme.typography.titleSmall)
                         Text(selectedTemplate.caution, color = VoenColors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                        Text("Форма заполнения расположена ниже.", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelMedium)
                     }
                 }
             }
@@ -368,7 +371,11 @@ fun DocumentsScreen() {
                 PremiumCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text("Заполните сведения", style = MaterialTheme.typography.titleLarge)
-                        Text("Черновики сохраняются локально на этом устройстве без отдельного шифрования. Не храните здесь пароли, банковские реквизиты и сведения, составляющие государственную или служебную тайну. Медицинские и иные чувствительные сведения вносите только в минимально необходимом объёме.", color = VoenColors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            "Черновики сохраняются локально на этом устройстве без отдельного шифрования. Не храните здесь пароли, банковские реквизиты и сведения, составляющие государственную или служебную тайну. Медицинские и иные чувствительные сведения вносите только в минимально необходимом объёме.",
+                            color = VoenColors.onSurfaceVariant,
+                            style = MaterialTheme.typography.bodySmall
+                        )
                         documentFields.forEach { field ->
                             val currentValue = fieldValue(field.key)
                             OutlinedTextField(
