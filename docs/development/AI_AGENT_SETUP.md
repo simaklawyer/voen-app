@@ -41,15 +41,17 @@ The `animate-expo` skill is for React Native/Expo and is not applicable to this 
 
 ### 3. Impeccable — design vocabulary
 
-The interactive installer normally detects the local agent and configures a project or global installation. For this native Compose repository, install the skill without its automatic web-oriented edit hook:
+The recommended installer is:
 
 ```bash
-npx impeccable install --providers=claude --scope=project --no-hooks -y
+npx impeccable install
 ```
 
-Requirements: Node.js 22.18 or newer. The Impeccable skill can help structure a critique and document the product's visual language. Its deterministic detector is aimed at HTML, CSS, JSX and live web pages; it does not statically analyze Kotlin or Jetpack Compose. A clean detector run must not be interpreted as an Android UI audit.
+Choose a project-level install for Claude Code, accept the design hook, then reload the agent. If you prefer to install the skill without hooks, use `npx impeccable install --providers=claude --scope=project --no-hooks -y`. Node.js 18.19+ is required for the CLI; Node 22.18+ is recommended by the current development setup.
 
-If you also work on a web landing page in this repository, the normal `npx impeccable install` and detector can be useful for those web files.
+**Important distinction for this Android app:** Impeccable's native `critique` and `audit` commands can review Kotlin/Jetpack Compose when `PRODUCT.md` declares `## Platform` as `android`. The deterministic CLI detector, browser live mode and automatic edit hook are web-oriented and do not scan Kotlin files. Therefore, use the native agent commands for this app rather than expecting `npx impeccable detect` to lint Compose code.
+
+Project context has been added in `PRODUCT.md` and the existing design system is documented in `DESIGN.md`. After installation, run `/impeccable init` if you want Impeccable to refresh its product context, then `/impeccable document` if you want it to re-check the design-system description. Follow with `/impeccable audit the Android UI` and `/impeccable critique the home and onboarding screens`.
 
 ## Repository-specific skill
 
