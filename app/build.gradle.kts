@@ -4,15 +4,15 @@ plugins {
     alias(libs.plugins.compose.compiler)
 }
 
-val yandexAppOpenAdUnitId = providers.gradleProperty("YANDEX_APP_OPEN_AD_UNIT_ID")
-    .orElse(providers.environmentVariable("YANDEX_APP_OPEN_AD_UNIT_ID"))
-    .orElse("R-M-20648571-2")
-    .get()
+val yandexAppOpenAdUnitId =
+    providers.gradleProperty("YANDEX_APP_OPEN_AD_UNIT_ID").orNull?.takeIf { it.isNotBlank() }
+        ?: providers.environmentVariable("YANDEX_APP_OPEN_AD_UNIT_ID").orNull?.takeIf { it.isNotBlank() }
+        ?: "R-M-20648571-2"
 
-val yandexBannerAdUnitId = providers.gradleProperty("YANDEX_BANNER_AD_UNIT_ID")
-    .orElse(providers.environmentVariable("YANDEX_BANNER_AD_UNIT_ID"))
-    .orElse("R-M-20648571-1")
-    .get()
+val yandexBannerAdUnitId =
+    providers.gradleProperty("YANDEX_BANNER_AD_UNIT_ID").orNull?.takeIf { it.isNotBlank() }
+        ?: providers.environmentVariable("YANDEX_BANNER_AD_UNIT_ID").orNull?.takeIf { it.isNotBlank() }
+        ?: "R-M-20648571-1"
 
 val releaseStoreFile = providers.environmentVariable("RELEASE_STORE_FILE").orNull
 val releaseStorePassword = providers.environmentVariable("RELEASE_STORE_PASSWORD").orNull
