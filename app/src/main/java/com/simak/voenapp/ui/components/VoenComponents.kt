@@ -4,9 +4,6 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -16,6 +13,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -37,7 +36,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.simak.voenapp.ui.motion.VoenMotion
-import kotlinx.coroutines.delay
 
 @Composable
 fun SectionEyebrow(text: String) {
@@ -57,28 +55,60 @@ fun PremiumCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.
 }
 
 @Composable
-fun ToolCard(icon: ImageVector, title: String, description: String, onClick: () -> Unit, entryDelayMillis: Int = 0) {
+fun ToolCard(icon: ImageVector, title: String, description: String, onClick: () -> Unit) {
     var appeared by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        delay(entryDelayMillis.toLong())
         appeared = true
     }
-    AnimatedVisibility(visible = appeared, enter = fadeIn(animationSpec = VoenMotion.enter) + slideInVertically(initialOffsetY = { it / 3 })) {
+
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (pressed) 0.985f else 1f,
+        animationSpec = VoenMotion.quick,
+        label = "tool-card-press"
+    )
+
+    AnimatedVisibility(
+        visible = appeared,
+        enter = fadeIn(animationSpec = VoenMotion.enter) +
+            slideInVertically(initialOffsetY = { it / 12 })
+    ) {
         androidx.compose.material3.Surface(
             onClick = onClick,
+            interactionSource = interactionSource,
             shape = RoundedCornerShape(20.dp),
             color = MaterialTheme.colorScheme.surfaceVariant,
             tonalElevation = 1.dp,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().graphicsLayer {
+                scaleX = pressScale
+                scaleY = pressScale
+            }
         ) {
-            Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                androidx.compose.material3.Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.primaryContainer) {
-                    Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.padding(12.dp).size(24.dp))
+            Row(
+                modifier = Modifier.padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                androidx.compose.material3.Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer
+                ) {
+                    Icon(
+                        icon,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(12.dp).size(24.dp)
+                    )
                 }
                 Column(modifier = Modifier.weight(1f)) {
                     Text(title, style = MaterialTheme.typography.titleMedium)
                     Spacer(Modifier.size(3.dp))
-                    Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        description,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
                 Text("→", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.secondary)
             }
@@ -87,7 +117,12 @@ fun ToolCard(icon: ImageVector, title: String, description: String, onClick: () 
 }
 
 @Composable
-fun VoenBottomBar(destinations: List<BottomBarDestination>, currentRoute: String?, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
+fun VoenBottomBar(
+    destinations: List<BottomBarDestination>,
+    currentRoute: String?,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
     NavigationBar(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.surface,
@@ -95,20 +130,11 @@ fun VoenBottomBar(destinations: List<BottomBarDestination>, currentRoute: String
     ) {
         destinations.forEach { destination ->
             val selected = currentRoute == destination.route
-            val iconScale by animateFloatAsState(
-                if (selected) 1.08f else 1f,
-                animationSpec = VoenMotion.selected,
-                label = "nav-icon-scale"
-            )
             NavigationBarItem(
                 selected = selected,
                 onClick = { onSelect(destination.route) },
                 icon = {
-                    Icon(
-                        destination.icon,
-                        contentDescription = destination.label,
-                        modifier = Modifier.graphicsLayer(scaleX = iconScale, scaleY = iconScale)
-                    )
+                    Icon(destination.icon, contentDescription = destination.label)
                 },
                 label = { Text(destination.label) },
                 colors = NavigationBarItemDefaults.colors(
