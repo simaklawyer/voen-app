@@ -63,11 +63,8 @@ Avoid nesting cards inside cards unless the hierarchy requires a separate intera
 
 Source of truth: `app/src/main/java/com/simak/voenapp/ui/motion/Motion.kt`.
 
-- Entry: 220 ms ease-out.
-- Standard state transition: 220 ms.
 - Press feedback: 140 ms ease-out, scale 0.985 where useful.
-- Use small translations and opacity for infrequent entry transitions.
-- Do not add a stagger to every item in frequently visited lists.
+- Do not animate repeated home-screen list entry; lazy-list items can be recreated during scrolling, so entrance motion repeats unnecessarily.
 - Keep Material 3's native navigation selected indicator; do not add redundant icon scaling.
 - Use `animateContentSize()` only for actual expanding/collapsing content.
 - Keep article reading content static.
