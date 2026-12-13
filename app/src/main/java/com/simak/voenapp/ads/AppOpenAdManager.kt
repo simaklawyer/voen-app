@@ -163,9 +163,8 @@ class AppOpenAdManager(application: Application) :
         appOpenAd = null
     }
 
-    override fun onActivityStarted(activity: Activity) {
-        currentActivity = WeakReference(activity)
-    }
+    // Keep currentActivity tied to onResume, never merely to onStart.
+    override fun onActivityStarted(activity: Activity) = Unit
 
     override fun onActivityResumed(activity: Activity) {
         currentActivity = WeakReference(activity)
