@@ -6,7 +6,8 @@ import com.yandex.mobile.ads.common.YandexAds
 
 class VoenApplication : Application() {
 
-    private lateinit var appOpenAdManager: AppOpenAdManager
+    lateinit var appOpenAdManager: AppOpenAdManager
+        private set
 
     override fun onCreate() {
         super.onCreate()
