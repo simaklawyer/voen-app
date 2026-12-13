@@ -114,9 +114,6 @@ class AppOpenAdManager(application: Application) :
         // If the branded welcome screen is still visible, show now. Never interrupt
         // a user who has already entered the app because the network was slow.
         maybeShowLoadedAd()
-        if (!hasShownInThisForeground) {
-            _bannerRequestsAllowed.value = true
-        }
     }
 
     override fun onAdFailedToLoad(error: AdRequestError) {
@@ -195,6 +192,11 @@ class AppOpenAdManager(application: Application) :
         currentActivity = WeakReference(activity)
         isCurrentActivityResumed = true
         maybeShowLoadedAd()
+        // If the initial request completed before Activity.onResume(), resolve
+        // the gate only after the App Open policy has had a chance to run.
+        if (isProcessForegrounded && appOpenAd != null && !hasShownInThisForeground) {
+            _bannerRequestsAllowed.value = true
+        }
     }
 
     override fun onActivityPaused(activity: Activity) {
