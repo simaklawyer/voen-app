@@ -30,6 +30,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       YANDEX_APP_OPEN_AD_UNIT_ID: ${{ secrets.YANDEX_APP_OPEN_AD_UNIT_ID }}
+      YANDEX_BANNER_AD_UNIT_ID: ${{ secrets.YANDEX_BANNER_AD_UNIT_ID }}
       RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
       RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
       RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
