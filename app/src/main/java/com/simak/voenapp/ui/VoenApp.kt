@@ -161,7 +161,7 @@ fun VoenApp() {
             }
             if (showBottomBar) {
                 VoenBottomBar(
-                    modifier = Modifier.align(Alignment.BottomCenter),
+                    modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding(),
                     destinations = bottomDestinations,
                     currentRoute = currentRoute,
                     onSelect = { route ->
