@@ -55,4 +55,4 @@ Release APK/AAB подписываются только при наличии в
 
 ## AI-assisted development
 
-Project-specific native Compose design and interaction guidance: [VoenПраво UI review skill](.claude/skills/voen-compose-ui-review/SKILL.md). Local setup for Superpowers, Emil Kowalski's design skills and Impeccable: [AI agent setup](docs/development/AI_AGENT_SETUP.md).
+Project-specific native Compose design and interaction guidance: [VoenПраво UI review skill](.claude/skills/voen-compose-ui-review/SKILL.md). Product and design context: [PRODUCT.md](PRODUCT.md) and [DESIGN.md](DESIGN.md). Local setup for Superpowers, Emil Kowalski's design skills and Impeccable: [AI agent setup](docs/development/AI_AGENT_SETUP.md).
