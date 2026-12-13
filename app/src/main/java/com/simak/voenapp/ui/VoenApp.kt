@@ -5,11 +5,12 @@ import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
@@ -27,6 +28,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.simak.voenapp.ads.YandexStickyBanner
 import com.simak.voenapp.ui.components.BottomBarDestination
 import com.simak.voenapp.ui.components.VoenBottomBar
 import com.simak.voenapp.ui.screens.HomeScreen
@@ -82,15 +84,34 @@ fun VoenApp() {
         color = MaterialTheme.colorScheme.background,
         contentColor = MaterialTheme.colorScheme.onBackground
     ) {
-        androidx.compose.foundation.layout.Box(
-            modifier = Modifier.fillMaxSize().statusBarsPadding()
-        ) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = MaterialTheme.colorScheme.background,
+            contentColor = MaterialTheme.colorScheme.onBackground,
+            bottomBar = {
+                if (showBottomBar) {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        YandexStickyBanner(modifier = Modifier.fillMaxWidth())
+                        VoenBottomBar(
+                            modifier = Modifier.fillMaxWidth(),
+                            destinations = bottomDestinations,
+                            currentRoute = currentRoute,
+                            onSelect = { route ->
+                                navController.navigate(route) {
+                                    popUpTo(AppRoutes.home) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            }
+                        )
+                    }
+                }
+            }
+        ) { innerPadding ->
             NavHost(
                 navController = navController,
                 startDestination = AppRoutes.welcome,
-                modifier = Modifier.fillMaxSize()
-                    .navigationBarsPadding()
-                    .padding(bottom = if (showBottomBar) 80.dp else 0.dp)
+                modifier = Modifier.fillMaxSize().padding(innerPadding)
             ) {
                 composable(AppRoutes.welcome) {
                     WelcomeScreen(onContinue = {
@@ -158,20 +179,6 @@ fun VoenApp() {
                 composable(AppRoutes.documents) { DocumentsScreen() }
                 composable(AppRoutes.calculations) { CalculationsScreen() }
                 composable(AppRoutes.reference) { ReferenceScreen() }
-            }
-            if (showBottomBar) {
-                VoenBottomBar(
-                    modifier = Modifier.align(Alignment.BottomCenter).navigationBarsPadding(),
-                    destinations = bottomDestinations,
-                    currentRoute = currentRoute,
-                    onSelect = { route ->
-                        navController.navigate(route) {
-                            popUpTo(AppRoutes.home) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    }
-                )
             }
         }
     }
