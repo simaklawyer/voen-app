@@ -262,13 +262,13 @@ fun HomeScreen(
             }
         }
         item { SectionEyebrow("Инструменты") }
-        item { ToolCard(Icons.Outlined.MenuBook, "Навигатор", "Пошаговый маршрут по ситуации", onClick = onOpenNavigator, entryDelayMillis = 60) }
-        item { ToolCard(Icons.Outlined.Gavel, "Моё дело", "Карточки дел, стадии, сроки и заметки", onClick = onOpenCase, entryDelayMillis = 120) }
-        item { ToolCard(Icons.Outlined.Calculate, "Расчёты", "Расчёт выплат, пособий, возраста и ИМТ", onClick = onOpenCalculations, entryDelayMillis = 180) }
-        item { ToolCard(Icons.Outlined.Description, "Документы", "23 шаблона обращений с основой текста и экспортом", onClick = onOpenDocuments, entryDelayMillis = 240) }
-        item { ToolCard(Icons.Outlined.MenuBook, "Справочник", "Госпитали, судебная практика и филиалы фонда", onClick = onOpenReference, entryDelayMillis = 270) }
-        item { ToolCard(Icons.Outlined.Tune, "Заметки и схемы", "Соберите визуальный маршрут по делу", onClick = onOpenNotes, entryDelayMillis = 300) }
-        item { ToolCard(Icons.Outlined.Gavel, "Связаться с компанией", "Сайт, email, Telegram и контакт юриста", onClick = onOpenContacts, entryDelayMillis = 360) }
+        item { ToolCard(Icons.Outlined.MenuBook, "Навигатор", "Пошаговый маршрут по ситуации", onClick = onOpenNavigator) }
+        item { ToolCard(Icons.Outlined.Gavel, "Моё дело", "Карточки дел, стадии, сроки и заметки", onClick = onOpenCase) }
+        item { ToolCard(Icons.Outlined.Calculate, "Расчёты", "Расчёт выплат, пособий, возраста и ИМТ", onClick = onOpenCalculations) }
+        item { ToolCard(Icons.Outlined.Description, "Документы", "34 основы документов и образцы обращений с экспортом", onClick = onOpenDocuments) }
+        item { ToolCard(Icons.Outlined.MenuBook, "Справочник", "Госпитали, судебная практика и филиалы фонда", onClick = onOpenReference) }
+        item { ToolCard(Icons.Outlined.Tune, "Заметки и схемы", "Соберите визуальный маршрут по делу", onClick = onOpenNotes) }
+        item { ToolCard(Icons.Outlined.Gavel, "Связаться с компанией", "Сайт, email, Telegram и контакт юриста", onClick = onOpenContacts) }
         item {
             PremiumCard(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -345,7 +345,7 @@ fun SearchScreen(onOpenArticle: (String) -> Unit, onOpenNotes: () -> Unit, board
         item { SectionEyebrow("Поиск по базе") }
         item { Text("Найдём нужное", style = androidx.compose.material3.MaterialTheme.typography.headlineLarge) }
         item {
-            OutlinedTextField(value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth().animateContentSize(), singleLine = true, shape = RoundedCornerShape(16.dp), leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) }, placeholder = { Text("Например, выплаты") })
+            OutlinedTextField(value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(16.dp), leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) }, placeholder = { Text("Например, выплаты") })
         }
         item { SectionEyebrow(if (query.isBlank()) "Подсказки" else "Результаты · ${results.size}") }
         if (query.isBlank()) {
