@@ -78,4 +78,4 @@ Before adding motion, name its purpose: feedback, state indication, spatial cont
 - Impeccable design vocabulary and critique workflow: https://github.com/pbakaus/impeccable
 - Superpowers TDD, systematic debugging and review workflow: https://github.com/obra/superpowers
 
-Impeccable's deterministic detector currently targets web UI patterns (HTML/CSS/JSX and live URLs). It is not a Kotlin/Jetpack Compose static analyzer. Use its design vocabulary for critique, but do not treat a clean detector result as validation of this Android UI.
+Impeccable supports native design critique and audit for Android Compose when the project context declares `## Platform` as `android` in `PRODUCT.md`. Its deterministic CLI detector, browser live mode and automatic edit hook remain web-oriented and do not scan Kotlin files. Use `/impeccable critique` and `/impeccable audit` for Compose source; do not treat a clean web detector result as validation of this Android UI.
