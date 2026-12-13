@@ -83,8 +83,10 @@ class AppOpenAdManager(application: Application) :
         currentForegroundIsColdStart = !hasSeenForeground
         hasSeenForeground = true
 
-        // Do not show here: ProcessLifecycleOwner can start before the Activity
-        // has resumed. onActivityResumed() performs the show attempt instead.
+        // ProcessLifecycleOwner can start before Activity.onResume(). Only try
+        // here when Activity callbacks have already confirmed a resumed Activity;
+        // otherwise onActivityResumed() will make the attempt.
+        if (isCurrentActivityResumed) maybeShowLoadedAd()
         if (appOpenAd == null) loadAppOpenAd()
     }
 
