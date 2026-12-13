@@ -41,6 +41,8 @@ class AppOpenAdManager(application: Application) :
     private var isLoading = false
     private var isInitialized = false
     private var hasSeenForeground = false
+    private var isProcessForegrounded = false
+    private var isCurrentActivityResumed = false
     private var currentForegroundIsColdStart = true
     private var foregroundStartedAt = 0L
     private var hasShownInThisForeground = false
@@ -52,6 +54,9 @@ class AppOpenAdManager(application: Application) :
         }
 
         override fun onStop(owner: LifecycleOwner) {
+            isProcessForegrounded = false
+            isCurrentActivityResumed = false
+            foregroundStartedAt = 0L
             preferences.edit().putLong(KEY_LAST_BACKGROUND_AT, System.currentTimeMillis()).apply()
         }
     }
@@ -72,11 +77,14 @@ class AppOpenAdManager(application: Application) :
     }
 
     private fun onAppForegrounded() {
+        isProcessForegrounded = true
         foregroundStartedAt = SystemClock.elapsedRealtime()
         hasShownInThisForeground = false
         currentForegroundIsColdStart = !hasSeenForeground
         hasSeenForeground = true
-        maybeShowLoadedAd()
+
+        // Do not show here: ProcessLifecycleOwner can start before the Activity
+        // has resumed. onActivityResumed() performs the show attempt instead.
         if (appOpenAd == null) loadAppOpenAd()
     }
 
@@ -103,10 +111,12 @@ class AppOpenAdManager(application: Application) :
 
     private fun maybeShowLoadedAd() {
         val ad = appOpenAd ?: return
+        if (!isProcessForegrounded || !isCurrentActivityResumed) return
+
         val activity = currentActivity.get() ?: return
         if (activity.isFinishing || activity.isDestroyed || hasShownInThisForeground) return
-
         if (foregroundStartedAt == 0L) return
+
         val now = System.currentTimeMillis()
         val elapsedForeground = SystemClock.elapsedRealtime() - foregroundStartedAt
         val lastImpression = preferences.getLong(KEY_LAST_IMPRESSION_AT, 0L)
@@ -121,8 +131,9 @@ class AppOpenAdManager(application: Application) :
             )
         ) return
 
+        // Block duplicate attempts in this foreground, but persist the cooldown only
+        // from onAdImpression(), after the SDK confirms an actual impression.
         hasShownInThisForeground = true
-        preferences.edit().putLong(KEY_LAST_IMPRESSION_AT, now).apply()
         ad.setAdEventListener(object : AppOpenAdEventListener {
             override fun onAdShown() = Unit
 
@@ -138,7 +149,11 @@ class AppOpenAdManager(application: Application) :
 
             override fun onAdClicked() = Unit
 
-            override fun onAdImpression(impressionData: ImpressionData?) = Unit
+            override fun onAdImpression(impressionData: ImpressionData?) {
+                preferences.edit()
+                    .putLong(KEY_LAST_IMPRESSION_AT, System.currentTimeMillis())
+                    .apply()
+            }
         })
         ad.show(activity)
     }
@@ -154,14 +169,24 @@ class AppOpenAdManager(application: Application) :
 
     override fun onActivityResumed(activity: Activity) {
         currentActivity = WeakReference(activity)
+        isCurrentActivityResumed = true
+        maybeShowLoadedAd()
+    }
+
+    override fun onActivityPaused(activity: Activity) {
+        if (currentActivity.get() === activity) {
+            isCurrentActivityResumed = false
+        }
     }
 
     override fun onActivityDestroyed(activity: Activity) {
-        if (currentActivity.get() === activity) currentActivity.clear()
+        if (currentActivity.get() === activity) {
+            currentActivity.clear()
+            isCurrentActivityResumed = false
+        }
     }
 
     override fun onActivityCreated(activity: Activity, savedInstanceState: android.os.Bundle?) = Unit
-    override fun onActivityPaused(activity: Activity) = Unit
     override fun onActivityStopped(activity: Activity) = Unit
     override fun onActivitySaveInstanceState(activity: Activity, outState: android.os.Bundle) = Unit
 
