@@ -10,10 +10,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.simak.voenapp.BuildConfig
 import com.simak.voenapp.VoenApplication
-import com.yandex.mobile.ads.banner.BannerSize
+import com.yandex.mobile.ads.compose.Banner
+import com.yandex.mobile.ads.compose.BannerSize
+import com.yandex.mobile.ads.compose.rememberBannerAdState
 import com.yandex.mobile.ads.common.AdRequest
-import com.yandex.mobile.ads.compose.banner.Banner
-import com.yandex.mobile.ads.compose.banner.rememberBannerAdState
 
 /**
  * Adaptive sticky banner for the primary navigation destinations.
