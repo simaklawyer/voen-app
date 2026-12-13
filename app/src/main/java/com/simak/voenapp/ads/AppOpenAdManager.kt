@@ -18,6 +18,8 @@ import com.yandex.mobile.ads.common.AdRequest
 import com.yandex.mobile.ads.common.AdRequestError
 import com.yandex.mobile.ads.common.ImpressionData
 import java.lang.ref.WeakReference
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 /**
  * App Open ads are frequency-capped:
@@ -48,6 +50,11 @@ class AppOpenAdManager(application: Application) :
     private var hasShownInThisForeground = false
     private var launchCount = 0
 
+    // The first banner request waits until the initial App Open request either
+    // fails, is suppressed by policy, or is dismissed after being shown.
+    private val _bannerRequestsAllowed = MutableStateFlow(false)
+    val bannerRequestsAllowed: StateFlow<Boolean> = _bannerRequestsAllowed
+
     private val processObserver = object : DefaultLifecycleObserver {
         override fun onStart(owner: LifecycleOwner) {
             onAppForegrounded()
@@ -71,8 +78,12 @@ class AppOpenAdManager(application: Application) :
     }
 
     fun initialize() {
-        if (isInitialized || !BuildConfig.YANDEX_ADS_ENABLED) return
+        if (isInitialized) return
         isInitialized = true
+        if (!BuildConfig.YANDEX_ADS_ENABLED) {
+            _bannerRequestsAllowed.value = true
+            return
+        }
         loadAppOpenAd()
     }
 
@@ -103,11 +114,15 @@ class AppOpenAdManager(application: Application) :
         // If the branded welcome screen is still visible, show now. Never interrupt
         // a user who has already entered the app because the network was slow.
         maybeShowLoadedAd()
+        if (!hasShownInThisForeground) {
+            _bannerRequestsAllowed.value = true
+        }
     }
 
     override fun onAdFailedToLoad(error: AdRequestError) {
         isLoading = false
         appOpenAd = null
+        _bannerRequestsAllowed.value = true
         // No immediate retry loop. A later foreground event may trigger a new request.
     }
 
@@ -116,7 +131,10 @@ class AppOpenAdManager(application: Application) :
         if (!isProcessForegrounded || !isCurrentActivityResumed) return
 
         val activity = currentActivity.get() ?: return
-        if (activity.isFinishing || activity.isDestroyed || hasShownInThisForeground) return
+        if (activity.isFinishing || activity.isDestroyed || hasShownInThisForeground) {
+            _bannerRequestsAllowed.value = true
+            return
+        }
         if (foregroundStartedAt == 0L) return
 
         val now = System.currentTimeMillis()
@@ -131,7 +149,10 @@ class AppOpenAdManager(application: Application) :
                 lastImpressionAtMs = lastImpression,
                 lastBackgroundAtMs = backgroundAt
             )
-        ) return
+        ) {
+            _bannerRequestsAllowed.value = true
+            return
+        }
 
         // Block duplicate attempts in this foreground, but persist the cooldown only
         // from onAdImpression(), after the SDK confirms an actual impression.
@@ -140,11 +161,13 @@ class AppOpenAdManager(application: Application) :
             override fun onAdShown() = Unit
 
             override fun onAdFailedToShow(adError: AdError) {
+                _bannerRequestsAllowed.value = true
                 clearAd()
                 loadAppOpenAd()
             }
 
             override fun onAdDismissed() {
+                _bannerRequestsAllowed.value = true
                 clearAd()
                 loadAppOpenAd()
             }
