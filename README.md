@@ -52,3 +52,7 @@ Release APK/AAB подписываются только при наличии в
 Подробности: [чек-лист RuStore](docs/release/RUSTORE_RELEASE_CHECKLIST.md) и [аудит источников](docs/release/CONTENT_SOURCE_REVIEW_2026-12.md).
 
 Материалы приложения имеют справочный характер и не заменяют индивидуальную юридическую консультацию.
+
+## AI-assisted development
+
+Project-specific native Compose design and interaction guidance: [VoenПраво UI review skill](.claude/skills/voen-compose-ui-review/SKILL.md). Local setup for Superpowers, Emil Kowalski's design skills and Impeccable: [AI agent setup](docs/development/AI_AGENT_SETUP.md).
