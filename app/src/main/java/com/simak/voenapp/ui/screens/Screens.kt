@@ -41,7 +41,6 @@ import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.NorthEast
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Shield
-import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -260,10 +259,10 @@ fun HomeScreen(
         }
         item { SectionEyebrow("Инструменты") }
         item { ToolCard(Icons.Outlined.MenuBook, "Навигатор", "Пошаговый маршрут по ситуации", onClick = onOpenNavigator) }
-        item { ToolCard(Icons.Outlined.Gavel, "Моё дело", "Карточки дел, стадии, сроки и заметки", onClick = onOpenCase) }
+        item { ToolCard(Icons.Outlined.Gavel, "Моё дело", "Карточки дел, этапы, сроки и документы", onClick = onOpenCase) }
         item { ToolCard(Icons.Outlined.Calculate, "Расчёты", "Расчёт выплат, пособий, возраста и ИМТ", onClick = onOpenCalculations) }
         item { ToolCard(Icons.Outlined.Description, "Документы", "${documentTemplatesCount} основы документов и образцы обращений с экспортом", onClick = onOpenDocuments) }
-        item { ToolCard(Icons.Outlined.MenuBook, "Справочник", "Госпитали, судебная практика и филиалы фонда", onClick = onOpenReference) }
+        item { ToolCard(Icons.Outlined.MenuBook, "Справочник", "Госпитали, НПА, судебная практика и контакты помощи", onClick = onOpenReference) }
         item { ToolCard(Icons.Outlined.Gavel, "Связаться с компанией", "Сайт, email, Telegram и контакт юриста", onClick = onOpenContacts) }
         item {
             PremiumCard(modifier = Modifier.fillMaxWidth()) {
