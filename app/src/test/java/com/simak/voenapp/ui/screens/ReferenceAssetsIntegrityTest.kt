@@ -51,7 +51,9 @@ class ReferenceAssetsIntegrityTest {
 
     @Test
     fun legalActLibraryHasUniqueIdsAndNewActsLinkToConsultantPlus() {
-        val items = readAsset("legal_sources.json").getJSONArray("items")
+        val root = readAsset("legal_sources.json")
+        assertEquals("14.12.2026", root.optString("lastUpdated"))
+        val items = root.getJSONArray("items")
         assertEquals(51, items.length())
 
         val ids = mutableSetOf<String>()
