@@ -110,7 +110,9 @@ class ContentCatalogTest {
         for (index in 0 until practiceRows.length()) {
             val item = practiceRows.getJSONObject(index)
             assertFalse(item.optString("summary").isBlank())
-            assertTrue(item.getJSONArray("sourceUrls").length() > 0)
+            val hasPublicSource = item.getJSONArray("sourceUrls").length() > 0
+            val hasArchiveProvenance = !item.optString("sourceNote").isBlank()
+            assertTrue(hasPublicSource || hasArchiveProvenance, "Missing source provenance: ${item.getString("id")}");
         }
     }
 
