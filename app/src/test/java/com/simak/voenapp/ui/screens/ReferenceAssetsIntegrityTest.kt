@@ -52,11 +52,11 @@ class ReferenceAssetsIntegrityTest {
     @Test
     fun legalActLibraryHasUniqueIdsAndNewActsLinkToConsultantPlus() {
         val items = readAsset("legal_sources.json").getJSONArray("items")
-        assertEquals(50, items.length())
+        assertEquals(51, items.length())
 
         val ids = mutableSetOf<String>()
         val newActIds = setOf(
-            "323fz", "117fz", "8fz", "181fz", "2202i", "1fkz-military-courts",
+            "323fz", "117fz", "8fz", "181fz", "2202i", "1fkz-military-courts", "61fz",
             "400fz", "166fz", "152fz", "324fz", "547fz"
         )
 
