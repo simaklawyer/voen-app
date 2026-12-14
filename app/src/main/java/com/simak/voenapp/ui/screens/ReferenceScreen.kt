@@ -42,6 +42,7 @@ private data class HospitalEntry(val region: String, val city: String, val name:
 private data class PracticeEntry(val id: String, val title: String, val date: String, val court: String, val kind: String, val summary: String, val points: List<String>, val urls: List<String>)
 private data class LegalAct(val id: String, val category: String, val title: String, val revision: String, val summary: String, val url: String)
 private data class ContactPhone(val label: String, val dial: String)
+private data class ContactEmail(val label: String, val address: String)
 private data class ExternalLink(val label: String, val url: String)
 private data class SupportContact(
     val id: String,
@@ -49,7 +50,7 @@ private data class SupportContact(
     val name: String,
     val description: String,
     val phones: List<ContactPhone>,
-    val email: String,
+    val emails: List<ContactEmail>,
     val schedule: String,
     val links: List<ExternalLink>,
     val sources: List<ExternalLink>,
@@ -137,13 +138,20 @@ fun ReferenceScreen() {
                 val dial = phone.optString("dial")
                 if (label.isBlank() || dial.isBlank()) null else ContactPhone(label, dial)
             }
+            val emailArray = item.optJSONArray("emails") ?: JSONArray()
+            val emails = (0 until emailArray.length()).mapNotNull { emailIndex ->
+                val email = emailArray.optJSONObject(emailIndex) ?: return@mapNotNull null
+                val label = email.optString("label")
+                val address = email.optString("address")
+                if (label.isBlank() || address.isBlank()) null else ContactEmail(label, address)
+            }
             SupportContact(
                 id = item.optString("id"),
                 category = item.optString("category"),
                 name = item.optString("name"),
                 description = item.optString("description"),
                 phones = phones,
-                email = item.optString("email"),
+                emails = emails,
                 schedule = item.optString("schedule"),
                 links = parseLinks(item.optJSONArray("links")),
                 sources = parseLinks(item.optJSONArray("sources")),
@@ -250,7 +258,7 @@ fun ReferenceScreen() {
             }
             2 -> {
                 val filtered = supportContacts.filter { contact ->
-                    "${contact.category} ${contact.name} ${contact.description} ${contact.phones.joinToString(" ") { it.label }} ${contact.email} ${contact.schedule} ${contact.links.joinToString(" ") { it.label }}".lowercase().replace('ё','е').contains(normalized)
+                    "${contact.category} ${contact.name} ${contact.description} ${contact.phones.joinToString(" ") { it.label }} ${contact.emails.joinToString(" ") { it.address }} ${contact.schedule} ${contact.links.joinToString(" ") { it.label }}".lowercase().replace('ё','е').contains(normalized)
                 }
                 LazyColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     item {
@@ -278,9 +286,9 @@ fun ReferenceScreen() {
                                         TextButton(onClick = { dialNumber(context, phone.dial) }) { Text("Позвонить") }
                                     }
                                 }
-                                if (contact.email.isNotBlank()) {
-                                    TextButton(onClick = { writeEmail(context, contact.email) }) {
-                                        Text("Написать: ${contact.email}")
+                                contact.emails.forEach { email ->
+                                    TextButton(onClick = { writeEmail(context, email.address) }) {
+                                        Text("${email.label}: ${email.address}")
                                     }
                                 }
                                 contact.links.forEach { link ->
