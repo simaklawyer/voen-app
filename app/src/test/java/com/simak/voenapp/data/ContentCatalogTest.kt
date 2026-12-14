@@ -77,7 +77,7 @@ class ContentCatalogTest {
         }
 
         assertTrue(missingBodies.isEmpty(), "Articles without full text: $missingBodies")
-        assertEquals(79, articles.length())
+        assertEquals(82, articles.length())
         assertEquals(51, importedBodies.size)
     }
 
@@ -99,7 +99,7 @@ class ContentCatalogTest {
 
         val courtPractice = org.json.JSONObject(root.resolve("court_practice.json").toFile().readText())
         val practiceRows = courtPractice.getJSONArray("items")
-        assertEquals(6, practiceRows.length())
+        assertEquals(7, practiceRows.length())
         val pointsById = (0 until practiceRows.length()).associate {
             val item = practiceRows.getJSONObject(it)
             item.getString("id") to item.getJSONArray("points").length()
