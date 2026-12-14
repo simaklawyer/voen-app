@@ -263,7 +263,31 @@ fun HomeScreen(
         item { ToolCard(Icons.Outlined.Calculate, "Расчёты", "Расчёт выплат, пособий, возраста и ИМТ", onClick = onOpenCalculations) }
         item { ToolCard(Icons.Outlined.Description, "Документы", "${documentTemplatesCount} основы документов и образцы обращений с экспортом", onClick = onOpenDocuments) }
         item { ToolCard(Icons.Outlined.MenuBook, "Справочник", "Госпитали, НПА, судебная практика и контакты помощи", onClick = onOpenReference) }
-        item { ToolCard(Icons.Outlined.Gavel, "Связаться с компанией", "Сайт, email, Telegram и контакт юриста", onClick = onOpenContacts) }
+        item {
+            Surface(
+                onClick = onOpenContacts,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                color = androidx.compose.ui.graphics.Color(0xFF17140F),
+                border = BorderStroke(1.dp, androidx.compose.ui.graphics.Color(0xFFC9A85B))
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(17.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Surface(shape = RoundedCornerShape(17.dp), color = androidx.compose.ui.graphics.Color(0xFF2A2418)) {
+                        Icon(Icons.Outlined.Gavel, contentDescription = null, tint = androidx.compose.ui.graphics.Color(0xFFE2C47B), modifier = Modifier.padding(14.dp).size(28.dp))
+                    }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text("ЮРИДИЧЕСКАЯ ПОМОЩЬ", color = androidx.compose.ui.graphics.Color(0xFFE2C47B), style = androidx.compose.material3.MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+                        Text("Связаться с компанией", color = androidx.compose.ui.graphics.Color.White, style = androidx.compose.material3.MaterialTheme.typography.titleLarge)
+                        Text("Разберём вашу ситуацию и подскажем дальнейшие шаги", color = androidx.compose.ui.graphics.Color(0xFFD4CBB7), style = androidx.compose.material3.MaterialTheme.typography.bodySmall)
+                        Text("ОБРАТИТЬСЯ К ЮРИСТУ  →", color = androidx.compose.ui.graphics.Color(0xFFE2C47B), style = androidx.compose.material3.MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
         item {
             PremiumCard(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
