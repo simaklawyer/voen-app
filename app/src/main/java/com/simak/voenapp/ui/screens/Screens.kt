@@ -62,8 +62,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.simak.voenapp.data.ContentRepository
-import com.simak.voenapp.data.BoardSnapshot
-import com.simak.voenapp.data.BoardStore
 import com.simak.voenapp.data.UserPreferencesStore
 import com.simak.voenapp.ui.components.PremiumCard
 import com.simak.voenapp.ui.components.SectionEyebrow
@@ -222,7 +220,6 @@ private fun OnboardingRoleCard(
 fun HomeScreen(
     onOpenSearch: () -> Unit,
     onOpenProfile: () -> Unit,
-    onOpenNotes: () -> Unit,
     onOpenContacts: () -> Unit,
     onOpenNavigator: () -> Unit,
     onOpenCase: () -> Unit,
@@ -265,9 +262,8 @@ fun HomeScreen(
         item { ToolCard(Icons.Outlined.MenuBook, "Навигатор", "Пошаговый маршрут по ситуации", onClick = onOpenNavigator) }
         item { ToolCard(Icons.Outlined.Gavel, "Моё дело", "Карточки дел, стадии, сроки и заметки", onClick = onOpenCase) }
         item { ToolCard(Icons.Outlined.Calculate, "Расчёты", "Расчёт выплат, пособий, возраста и ИМТ", onClick = onOpenCalculations) }
-        item { ToolCard(Icons.Outlined.Description, "Документы", "34 основы документов и образцы обращений с экспортом", onClick = onOpenDocuments) }
+        item { ToolCard(Icons.Outlined.Description, "Документы", "${documentTemplatesCount} основы документов и образцы обращений с экспортом", onClick = onOpenDocuments) }
         item { ToolCard(Icons.Outlined.MenuBook, "Справочник", "Госпитали, судебная практика и филиалы фонда", onClick = onOpenReference) }
-        item { ToolCard(Icons.Outlined.Tune, "Заметки и схемы", "Соберите визуальный маршрут по делу", onClick = onOpenNotes) }
         item { ToolCard(Icons.Outlined.Gavel, "Связаться с компанией", "Сайт, email, Telegram и контакт юриста", onClick = onOpenContacts) }
         item {
             PremiumCard(modifier = Modifier.fillMaxWidth()) {
@@ -331,16 +327,11 @@ fun SectionsScreen(onOpenArticle: (String) -> Unit) {
 }
 
 @Composable
-fun SearchScreen(onOpenArticle: (String) -> Unit, onOpenNotes: () -> Unit, boardStore: BoardStore) {
+fun SearchScreen(onOpenArticle: (String) -> Unit) {
     val context = LocalContext.current
     val repository = remember(context) { ContentRepository.fromAssets(context) }
-    val board by boardStore.snapshots.collectAsState(initial = BoardSnapshot.defaults())
     var query by rememberSaveable { mutableStateOf("") }
     val results = remember(query, repository) { repository.search(query) }
-    val noteResults = remember(query, board.nodes) {
-        val normalized = query.lowercase().replace('ё', 'е')
-        if (normalized.isBlank()) emptyList() else board.nodes.filter { "${it.title} ${it.text}".lowercase().replace('ё', 'е').contains(normalized) }
-    }
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { SectionEyebrow("Поиск по базе") }
         item { Text("Найдём нужное", style = androidx.compose.material3.MaterialTheme.typography.headlineLarge) }
@@ -366,18 +357,6 @@ fun SearchScreen(onOpenArticle: (String) -> Unit, onOpenNotes: () -> Unit, board
                 }
             }
             if (results.isEmpty()) item { Text("Пока ничего не нашли. Попробуйте изменить формулировку.", color = VoenColors.onSurfaceVariant) }
-            if (noteResults.isNotEmpty()) {
-                item { SectionEyebrow("В ваших заметках · ${noteResults.size}") }
-                items(noteResults, key = { it.id }) { note ->
-                    PremiumCard(modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenNotes)) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Text(note.title, style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
-                            Text(note.text, color = VoenColors.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium)
-                            Text("Заметка на рабочем поле", color = VoenColors.secondary, style = androidx.compose.material3.MaterialTheme.typography.labelSmall)
-                        }
-                    }
-                }
-            }
         }
     }
 }
