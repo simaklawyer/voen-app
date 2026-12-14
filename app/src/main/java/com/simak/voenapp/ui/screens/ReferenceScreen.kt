@@ -315,8 +315,12 @@ fun ReferenceScreen() {
                 LazyColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     item {
                         PremiumCard(modifier = Modifier.fillMaxWidth()) {
-                            Text(legalRoot.optString("notice"), modifier = Modifier.padding(14.dp),
-                                color = VoenColors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                                Text(legalRoot.optString("notice"),
+                                    color = VoenColors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                                Text("Подборка обновлена: ${legalRoot.optString("lastUpdated")}",
+                                    color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
+                            }
                         }
                     }
                     item { SectionEyebrow("НОРМАТИВНЫЕ АКТЫ · ${filtered.size}") }
