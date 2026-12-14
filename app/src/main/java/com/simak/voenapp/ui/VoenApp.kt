@@ -32,7 +32,6 @@ import com.simak.voenapp.ui.components.VoenBottomBar
 import com.simak.voenapp.ui.screens.HomeScreen
 import com.simak.voenapp.ui.screens.WelcomeScreen
 import com.simak.voenapp.data.ContentRepository
-import com.simak.voenapp.data.BoardStore
 import com.simak.voenapp.data.UserPreferencesStore
 import com.simak.voenapp.ui.screens.ArticleReaderScreen
 import com.simak.voenapp.ui.screens.CaseScreen
@@ -41,7 +40,6 @@ import com.simak.voenapp.ui.screens.DocumentsScreen
 import com.simak.voenapp.ui.screens.ContactsScreen
 import com.simak.voenapp.ui.screens.OnboardingScreen
 import com.simak.voenapp.ui.screens.NavigatorScreen
-import com.simak.voenapp.ui.screens.NotesScreen
 import com.simak.voenapp.ui.screens.ProfileScreen
 import com.simak.voenapp.ui.screens.SearchScreen
 import com.simak.voenapp.ui.screens.SectionsScreen
@@ -62,7 +60,6 @@ fun VoenApp() {
     val context = LocalContext.current
     val repository = remember(context) { ContentRepository.fromAssets(context) }
     val userStore = remember(context) { UserPreferencesStore(context) }
-    val boardStore = remember(context) { BoardStore(context) }
     val onboardingCompleted by userStore.onboardingCompleted.collectAsState(initial = false)
     val coroutineScope = rememberCoroutineScope()
     val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
@@ -135,7 +132,6 @@ fun VoenApp() {
                     HomeScreen(
                         onOpenSearch = { navController.navigate(AppRoutes.search) },
                         onOpenProfile = { navController.navigate(AppRoutes.profile) },
-                        onOpenNotes = { navController.navigate(AppRoutes.notes) },
                         onOpenContacts = { navController.navigate(AppRoutes.contacts) },
                         onOpenNavigator = { navController.navigate(AppRoutes.navigator) },
                         onOpenCase = { navController.navigate(AppRoutes.casePath()) },
@@ -145,9 +141,8 @@ fun VoenApp() {
                     )
                 }
                 composable(AppRoutes.sections) { SectionsScreen(onOpenArticle = { navController.navigate(AppRoutes.articlePath(it)) }) }
-                composable(AppRoutes.search) { SearchScreen(onOpenArticle = { navController.navigate(AppRoutes.articlePath(it)) }, onOpenNotes = { navController.navigate(AppRoutes.notes) }, boardStore = boardStore) }
+                composable(AppRoutes.search) { SearchScreen(onOpenArticle = { navController.navigate(AppRoutes.articlePath(it)) }) }
                 composable(AppRoutes.profile) { ProfileScreen(repository = repository, userStore = userStore, onOpenArticle = { navController.navigate(AppRoutes.articlePath(it)) }) }
-                composable(AppRoutes.notes) { NotesScreen() }
                 composable(AppRoutes.contacts) { ContactsScreen() }
                 composable(AppRoutes.article) { entry ->
                     ArticleReaderScreen(
