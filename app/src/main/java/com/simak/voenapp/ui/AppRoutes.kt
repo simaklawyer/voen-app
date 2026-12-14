@@ -7,7 +7,6 @@ object AppRoutes {
     const val sections = "sections"
     const val search = "search"
     const val profile = "profile"
-    const val notes = "notes"
     const val contacts = "contacts"
     const val navigator = "navigator"
     const val case = "case?stage={stage}"
