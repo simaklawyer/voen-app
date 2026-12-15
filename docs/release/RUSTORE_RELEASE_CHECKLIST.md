@@ -8,8 +8,8 @@
 - `minSdk 26`, `targetSdk 35`, `compileSdk 35`
 - Yandex Mobile Ads SDK: `com.yandex.android:mobileads:8.8.0`
 - Ad formats: App Open Ad and adaptive inline banner.
-- Debug builds use Yandex demo placement `demo-appopenad-yandex`.
-- Release builds use App Open placement `R-M-20648571-2` and banner placement `R-M-20648571-1` by default; Gradle properties or environment variables can override these IDs. Debug builds use official Yandex demo placements.
+- Debug builds use official Yandex demo placements for both formats.
+- Release builds use App Open placement `R-M-20648571-2` and banner placement `R-M-20648571-1` by default; Gradle properties or environment variables can override these IDs.
 - Release signing is enabled only when all four signing environment variables are supplied.
 
 ## Yandex Advertising Network
@@ -30,7 +30,7 @@
 
 ### Privacy state
 
-Until a real privacy notice and consent flow are supplied and reviewed, the app initializes Yandex Mobile Ads with user consent set to false and location tracking disabled. This avoids enabling GDPR personal-data processing or location tracking by default. Before enabling personalized advertising, provide a public privacy-policy URL and implement a user-facing, revocable consent flow that accurately describes the SDK's data processing. Do not silently switch consent to true.
+Until a real privacy notice and consent flow are supplied and reviewed, the app initializes Yandex Mobile Ads with user consent set to false and location tracking disabled. This setting does not replace the developer's disclosure duties or a privacy policy. The app allows users to enter personal information into local drafts and case notes, and includes an advertising SDK. Under RuStore's current rules, prepare a Russian-language privacy policy, make it available in the app and on the store listing, describe local storage and the Yandex SDK's data processing, and implement any consent required by the applicable legal basis. Do not silently switch consent to true.
 
 ## Release signing
 
