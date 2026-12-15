@@ -67,12 +67,6 @@ import com.simak.voenapp.ui.components.SectionEyebrow
 import com.simak.voenapp.ui.components.ToolCard
 import com.simak.voenapp.ui.theme.VoenColors
 
-private data class OnboardingRole(
-    val title: String,
-    val description: String,
-    val icon: androidx.compose.ui.graphics.vector.ImageVector
-)
-
 @Composable
 fun SearchScreen(onOpenArticle: (String) -> Unit) {
     val context = LocalContext.current
