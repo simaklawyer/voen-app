@@ -67,12 +67,6 @@ import com.simak.voenapp.ui.components.SectionEyebrow
 import com.simak.voenapp.ui.components.ToolCard
 import com.simak.voenapp.ui.theme.VoenColors
 
-private data class OnboardingRole(
-    val title: String,
-    val description: String,
-    val icon: androidx.compose.ui.graphics.vector.ImageVector
-)
-
 @Composable
 fun PlaceholderScreen(title: String, subtitle: String) {
     Column(modifier = Modifier.fillMaxSize().padding(start = 20.dp, top = 60.dp, end = 20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
