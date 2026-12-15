@@ -1,6 +1,15 @@
 package com.simak.voenapp.ui.screens
 
 import android.content.Intent
+import android.content.Context
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Typeface
+import android.graphics.pdf.PdfDocument
+import android.widget.Toast
+import androidx.core.content.FileProvider
+import java.io.File
+import java.io.FileOutputStream
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -529,13 +538,24 @@ fun DocumentsScreen() {
                             Text(generated, modifier = Modifier.padding(14.dp), style = MaterialTheme.typography.bodyMedium)
                         }
                         Button(onClick = {
-                            val intent = Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_SUBJECT, selectedTemplate.title)
-                                putExtra(Intent.EXTRA_TEXT, generated)
+                            runCatching {
+                                val pdfFile = createDocumentPdf(context, selectedTemplate.title, generated)
+                                val contentUri = FileProvider.getUriForFile(
+                                    context,
+                                    "${context.packageName}.fileprovider",
+                                    pdfFile
+                                )
+                                val intent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "application/pdf"
+                                    putExtra(Intent.EXTRA_SUBJECT, selectedTemplate.title)
+                                    putExtra(Intent.EXTRA_STREAM, contentUri)
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
+                                context.startActivity(Intent.createChooser(intent, "Сохранить или отправить PDF"))
+                            }.onFailure {
+                                Toast.makeText(context, "Не удалось сформировать PDF. Попробуйте ещё раз.", Toast.LENGTH_LONG).show()
                             }
-                            context.startActivity(Intent.createChooser(intent, "Сохранить или отправить документ"))
-                        }, modifier = Modifier.fillMaxWidth()) { Text("Экспортировать текст") }
+                        }, modifier = Modifier.fillMaxWidth()) { Text("Экспортировать PDF") }
                         TextButton(onClick = { preview = false }) { Text("Вернуться к редактированию") }
                     }
                 }
@@ -558,4 +578,100 @@ fun DocumentsScreen() {
             }
         }
     }
+}
+
+
+private fun createDocumentPdf(context: Context, title: String, content: String): File {
+    val directory = File(context.cacheDir, "exports").apply {
+        if (!exists() && !mkdirs()) error("Cannot create export directory")
+    }
+    val safeName = title.lowercase()
+        .replace(Regex("[^a-zа-яё0-9]+"), "-")
+        .trim('-')
+        .take(48)
+        .ifBlank { "voenpravo-document" }
+    val output = File(directory, "$safeName-${System.currentTimeMillis()}.pdf")
+
+    val pdf = PdfDocument()
+    val pageWidth = 595
+    val pageHeight = 842
+    val margin = 44f
+    val maxWidth = pageWidth - margin * 2
+    val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.BLACK
+        textSize = 10.5f
+        typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
+    }
+    val headingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.BLACK
+        textSize = 17f
+        typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+    }
+    val footerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.DKGRAY
+        textSize = 8f
+        typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
+    }
+
+    var pageNumber = 1
+    var page = pdf.startPage(PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNumber).create())
+    var y = 52f
+
+    fun drawFooter() {
+        page.canvas.drawText("ВоенПраво · справочный шаблон · стр. $pageNumber", margin, pageHeight - 24f, footerPaint)
+    }
+
+    fun nextPage() {
+        drawFooter()
+        pdf.finishPage(page)
+        pageNumber += 1
+        page = pdf.startPage(PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNumber).create())
+        y = 54f
+    }
+
+    page.canvas.drawText("ВОЕНПРАВО", margin, y, footerPaint)
+    y += 28f
+    title.trim().take(180).let { page.canvas.drawText(it, margin, y, headingPaint) }
+    y += 28f
+
+    val normalized = content
+        .replace("**", "")
+        .replace("`", "")
+        .lines()
+
+    normalized.forEach { rawLine ->
+        val cleanLine = rawLine.replace(Regex("^#{1,6}\\s*"), "").trimEnd()
+        if (cleanLine.isBlank()) {
+            y += 8f
+        } else {
+            val words = cleanLine.trim().split(Regex("\\s+"))
+            var line = ""
+            words.forEach { word ->
+                val candidate = if (line.isEmpty()) word else "$line $word"
+                if (line.isNotEmpty() && bodyPaint.measureText(candidate) > maxWidth) {
+                    if (y > pageHeight - 55f) nextPage()
+                    page.canvas.drawText(line, margin, y, bodyPaint)
+                    y += 15f
+                    line = word
+                } else {
+                    line = candidate
+                }
+            }
+            if (line.isNotEmpty()) {
+                if (y > pageHeight - 55f) nextPage()
+                page.canvas.drawText(line, margin, y, bodyPaint)
+                y += 15f
+            }
+        }
+        if (y > pageHeight - 55f) nextPage()
+    }
+
+    drawFooter()
+    pdf.finishPage(page)
+    try {
+        FileOutputStream(output).use { stream -> pdf.writeTo(stream) }
+    } finally {
+        pdf.close()
+    }
+    return output
 }
