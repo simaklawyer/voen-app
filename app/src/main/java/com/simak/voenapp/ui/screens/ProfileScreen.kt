@@ -7,6 +7,7 @@ import androidx.compose.material.icons.outlined.RadioButtonUnchecked
 import androidx.compose.material.icons.outlined.CheckCircle
 
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.horizontalScroll
 
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -91,7 +92,10 @@ fun ProfileScreen(repository: ContentRepository, userStore: UserPreferencesStore
                 Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("Показывать материалы для:", style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
                     Text(role, style = androidx.compose.material3.MaterialTheme.typography.titleLarge)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
                         listOf("Военнослужащий", "Член семьи", "Призывник").forEach { option ->
                             FilterChip(
                                 selected = role == option,
