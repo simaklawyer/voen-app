@@ -43,7 +43,7 @@ class ContentCatalogTest {
         val newIds = listOf(
             "money-12", "money-13", "health-9", "health-10", "service-11", "service-12",
             "housing-4", "housing-5", "housing-6", "family-6", "family-7", "benefits-3",
-            "documents-3", "legal-7", "legal-8", "legal-9", "legal-10", "service-14", "housing-7", "health-11", "legal-11", "health-12", "emergency-5", "service-15", "service-16", "legal-12", "emergency-6", "after-2"
+            "documents-3", "legal-7", "legal-8", "legal-9", "legal-10", "service-14", "housing-7", "health-11", "legal-11", "health-12", "emergency-5", "service-15", "service-16", "legal-12", "emergency-6", "after-2", "health-13", "service-17"
         )
         val byId = (0 until articles.length()).associateBy(
             { articles.getJSONObject(it).getString("id") },
@@ -71,14 +71,14 @@ class ContentCatalogTest {
             if (body.isBlank()) missingBodies += id
             if (article.optString("contentOrigin").isNotBlank()) {
                 importedBodies += id
-                assertTrue(article.getString("contentOrigin").startsWith("pravoboytsa/"))
+                assertTrue(article.getString("contentOrigin").startsWith("pravoboytsa/") || article.getString("contentOrigin").startsWith("user_upload/"))
                 assertTrue(body.length >= 500, "Imported article is unexpectedly short: $id")
             }
         }
 
         assertTrue(missingBodies.isEmpty(), "Articles without full text: $missingBodies")
-        assertEquals(82, articles.length())
-        assertEquals(51, importedBodies.size)
+        assertEquals(84, articles.length())
+        assertEquals(53, importedBodies.size)
     }
 
     @Test
@@ -99,7 +99,7 @@ class ContentCatalogTest {
 
         val courtPractice = org.json.JSONObject(root.resolve("court_practice.json").toFile().readText())
         val practiceRows = courtPractice.getJSONArray("items")
-        assertEquals(7, practiceRows.length())
+        assertEquals(8, practiceRows.length())
         val pointsById = (0 until practiceRows.length()).associate {
             val item = practiceRows.getJSONObject(it)
             item.getString("id") to item.getJSONArray("points").length()
