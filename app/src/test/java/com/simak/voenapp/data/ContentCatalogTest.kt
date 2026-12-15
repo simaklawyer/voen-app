@@ -151,6 +151,74 @@ class ContentCatalogTest {
     }
 
     @Test
+    fun everyNormativeReferenceResolvesAndPublicUrlsAreSecure() {
+        val sources = org.json.JSONObject(root.resolve("legal_sources.json").toFile().readText()).getJSONArray("items")
+        val sourceIds = mutableSetOf<String>()
+        for (index in 0 until sources.length()) {
+            val source = sources.getJSONObject(index)
+            assertTrue(sourceIds.add(source.getString("id")), "Duplicate legal source ID: ${source.getString("id")}")
+            val url = source.optString("url")
+            if (url.isNotBlank()) assertTrue(url.startsWith("https://"), "Non-HTTPS legal source: ${source.getString("id")}")
+        }
+
+        val articles = JSONArray(root.resolve("articles.json").toFile().readText())
+        for (index in 0 until articles.length()) {
+            val article = articles.getJSONObject(index)
+            val refs = article.optJSONArray("normativeSource") ?: JSONArray()
+            for (refIndex in 0 until refs.length()) {
+                assertTrue(refs.getString(refIndex) in sourceIds,
+                    "Unknown normativeSource ${refs.getString(refIndex)} in ${article.getString("id")}")
+            }
+            val urls = article.optJSONArray("sourceUrls") ?: JSONArray()
+            for (urlIndex in 0 until urls.length()) {
+                val url = urls.getString(urlIndex)
+                assertTrue(url.startsWith("https://"), "Non-HTTPS article source in ${article.getString("id")}: $url")
+            }
+        }
+    }
+
+    @Test
+    fun obsoleteOrder506IsOnlyReferencedAsSuperseded() {
+        val articles = JSONArray(root.resolve("articles.json").toFile().readText())
+        for (index in 0 until articles.length()) {
+            val article = articles.getJSONObject(index)
+            val body = article.optString("body").lowercase()
+            val position = body.indexOf("№ 506")
+            if (position >= 0) {
+                val context = body.substring(maxOf(0, position - 260), minOf(body.length, position + 300))
+                assertTrue(
+                    listOf("заменил прежний", "прежний перечень", "утратил силу", "заменён", "заменен").any { it in context },
+                    "Order 506 must be marked obsolete in ${article.getString("id")}"
+                )
+            }
+        }
+    }
+
+    @Test
+    fun threeMillionInjuryClaimsHaveDateAndScopeQualification() {
+        val articles = JSONArray(root.resolve("articles.json").toFile().readText())
+        val guardedIds = setOf("money-4", "money-8", "military-injury-payments-2026")
+        val byId = (0 until articles.length()).associateBy(
+            { articles.getJSONObject(it).getString("id") },
+            { articles.getJSONObject(it) }
+        )
+        guardedIds.forEach { id ->
+            val article = byId[id] ?: error("Missing payout article: $id")
+            val body = article.getString("body").lowercase()
+            assertTrue("3 000 000" in body || "3 млн" in body, "Expected historical/modern 3m amount in $id")
+            when (id) {
+                "money-4", "military-injury-payments-2026" -> {
+                    assertTrue("12 ноября 2024" in body || "13 ноября 2024" in body, "Missing transition date in $id")
+                    assertTrue("степени тяжести" in body || "тяжёлое" in body || "тяжелое" in body,
+                        "Missing severity distinction in $id")
+                }
+                "money-8" -> assertTrue("октябре 2023" in body && "сегодня" in body,
+                    "Historical case must be distinguished from current payment rules")
+            }
+        }
+    }
+
+    @Test
     fun newThemes_areSearchableByTitleAndTags() {
         val articles = JSONArray(root.resolve("articles.json").toFile().readText())
         val haystack = buildString {
