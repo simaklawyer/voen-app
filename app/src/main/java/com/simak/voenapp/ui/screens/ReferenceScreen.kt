@@ -204,12 +204,6 @@ fun ReferenceScreen() {
                     "${it.region} ${it.city} ${it.name} ${it.phone}".lowercase().replace('ё','е').contains(normalized)
                 }
                 LazyColumn(contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    item {
-                        PremiumCard(modifier = Modifier.fillMaxWidth()) {
-                            Text("Важно: номера перенесены из пользовательской таблицы. Их актуальность и принадлежность учреждениям не подтверждены. Перед звонком проверьте номер через официальный источник.",
-                                modifier = Modifier.padding(14.dp), color = VoenColors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                        }
-                    }
                     item { SectionEyebrow("НАЙДЕНО · ${filtered.size}") }
                     items(filtered) { item ->
                         PremiumCard(modifier = Modifier.fillMaxWidth()) {
@@ -321,8 +315,6 @@ fun ReferenceScreen() {
                             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                                 Text(legalRoot.optString("notice"),
                                     color = VoenColors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                                Text("Подборка обновлена: ${legalRoot.optString("lastUpdated")}",
-                                    color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
                             }
                         }
                     }
