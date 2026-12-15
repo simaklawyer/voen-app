@@ -140,7 +140,7 @@ fun CalculationsScreen() {
                         else -> 100_000.0
                     }
                     val disabilityRouteAvailable = injuryDateCategory == "fromNov14"
-                    val base = if (disability && disabilityRouteAvailable) 4_000_000.0 else injuryBase
+                    val base = if (disability) 4_000_000.0 else injuryBase
                     val insurance = if (disability) listOf(2_762_446.29, 1_841_630.87, 920_815.44)[group - 1] else when (severity) { "heavy" -> 368_326.17; "light" -> 92_081.53; else -> 0.0 }
                     val topUp = (base - number(paid)).coerceAtLeast(0.0)
                     ResultCard("Предварительный результат", listOf(
