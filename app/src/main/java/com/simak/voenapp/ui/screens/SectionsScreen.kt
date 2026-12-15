@@ -86,7 +86,7 @@ fun SectionsScreen(onOpenArticle: (String) -> Unit) {
         item { Text("Выберите тему, чтобы быстро перейти к нужным материалам.", color = VoenColors.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 8.dp)) }
         items(repository.sections, key = { it.id }) { section ->
             val sectionArticles = repository.articlesForSection(section.id).filter { article ->
-                article.targetRoles.isEmpty() || role in article.targetRoles
+                article.reviewStatus != "source_checked" || article.targetRoles.isEmpty() || role in article.targetRoles
             }
             val expanded = expandedSectionId == section.id
             PremiumCard(modifier = Modifier.fillMaxWidth().animateContentSize()) {
