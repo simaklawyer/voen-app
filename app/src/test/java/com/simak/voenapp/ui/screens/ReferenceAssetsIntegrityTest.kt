@@ -77,6 +77,6 @@ class ReferenceAssetsIntegrityTest {
 
     @Test
     fun homeDocumentCountMatchesActualTemplateCatalog() {
-        assertEquals(34, documentTemplatesCount)
+        assertEquals(38, documentTemplatesCount)
     }
 }
