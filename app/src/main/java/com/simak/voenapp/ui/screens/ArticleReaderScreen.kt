@@ -107,6 +107,28 @@ fun ArticleReaderScreen(
                 color = VoenColors.onSurfaceVariant
             )
         }
+        item {
+            val verificationText = when (article.meta.reviewStatus) {
+                "source_checked" -> "Проверены ключевые реквизиты источников" +
+                    (article.meta.lastVerifiedDate?.let { ": $it." } ?: ".") +
+                    " Это не заменяет проверку индивидуальных обстоятельств и применимой редакции закона."
+                "archive_source_only" -> "Источник: пользовательский архив. Публичный первоисточник для этого материала не подтверждён."
+                else -> "Правовая проверка материала ещё не завершена. Используйте текст только как предварительную справку и сверяйте каждую норму по первоисточнику."
+            }
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant
+            ) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Статус правовой проверки", style = MaterialTheme.typography.labelLarge)
+                    Text(verificationText, style = MaterialTheme.typography.bodySmall, color = VoenColors.onSurfaceVariant)
+                    if (article.meta.targetRoles.isNotEmpty()) {
+                        Text("Для кого: ${article.meta.targetRoles.joinToString(" · ")}", style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            }
+        }
         if (article.meta.sourceUrls.isNotEmpty()) {
             item { SourcePanel(article.meta.updated, article.meta.sourceUrls) }
         }
