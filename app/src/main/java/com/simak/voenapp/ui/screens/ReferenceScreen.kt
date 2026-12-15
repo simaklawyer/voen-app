@@ -263,7 +263,6 @@ fun ReferenceScreen() {
                             Column(Modifier.padding(15.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text("Проверенные контакты и каналы помощи", style = MaterialTheme.typography.titleMedium)
                                 Text(contactsRoot.optString("notice"), color = VoenColors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
-                                Text("Проверено: ${contactsRoot.optString("verifiedAt")}", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
                             }
                         }
                     }
