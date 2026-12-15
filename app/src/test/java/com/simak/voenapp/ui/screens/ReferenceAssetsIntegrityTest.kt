@@ -54,7 +54,7 @@ class ReferenceAssetsIntegrityTest {
         val root = readAsset("legal_sources.json")
         assertEquals("15.12.2026", root.optString("lastUpdated"))
         val items = root.getJSONArray("items")
-        assertEquals(52, items.length())
+        assertEquals(73, items.length())
 
         val ids = mutableSetOf<String>()
         val newActIds = setOf(
