@@ -71,12 +71,6 @@ import com.simak.voenapp.ui.components.ToolCard
 import com.simak.voenapp.ui.theme.VoenColors
 import kotlinx.coroutines.launch
 
-private data class OnboardingRole(
-    val title: String,
-    val description: String,
-    val icon: androidx.compose.ui.graphics.vector.ImageVector
-)
-
 @Composable
 fun ProfileScreen(repository: ContentRepository, userStore: UserPreferencesStore, onOpenArticle: (String) -> Unit) {
     val state by userStore.state.collectAsState(initial = com.simak.voenapp.data.UserReadingState())
