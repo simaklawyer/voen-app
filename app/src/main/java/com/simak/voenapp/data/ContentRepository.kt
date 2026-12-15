@@ -111,14 +111,12 @@ class ContentRepository private constructor(
                 }
                 add(ArticleMeta(
                     item.getString("id"),
-                    item.getString("updated"),
                     item.getString("sectionId"),
                     item.getString("title"),
                     item.getString("summary"),
                     tags,
                     item.optString("body"),
                     sourceUrls,
-                    item.optString("lastVerifiedDate").takeIf { it.isNotBlank() && it != "null" },
                     normativeSource,
                     targetRoles,
                     item.optString("reviewStatus", "pending_review")
