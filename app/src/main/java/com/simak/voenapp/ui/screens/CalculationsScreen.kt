@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -35,12 +36,25 @@ private fun rub(value: Double): String = NumberFormat.getCurrencyInstance(Locale
 @Composable
 fun CalculationsScreen() {
     var tab by rememberSaveable { mutableStateOf("wound") }
-    var after by rememberSaveable { mutableStateOf(true) }
+    var injuryDateCategory by rememberSaveable { mutableStateOf("fromNov14") }
     var severity by rememberSaveable { mutableStateOf("heavy") }
     var disability by rememberSaveable { mutableStateOf(false) }
     var group by rememberSaveable { mutableStateOf(3) }
     var paid by rememberSaveable { mutableStateOf("0") }
     var dismissed by rememberSaveable { mutableStateOf(false) }
+    var injuryServiceType by rememberSaveable { mutableStateOf("contract") }
+    var debtContractDate by rememberSaveable { mutableStateOf("") }
+    var debtContractYears by rememberSaveable { mutableStateOf("1") }
+    var debtServiceStatus by rememberSaveable { mutableStateOf("mobilized") }
+    var debtBorrower by rememberSaveable { mutableStateOf("contractor") }
+    var debtHasCourtAct by rememberSaveable { mutableStateOf(false) }
+    var debtHasWrit by rememberSaveable { mutableStateOf(false) }
+    var debtHasEnforcement by rememberSaveable { mutableStateOf(false) }
+    var debtAmount by rememberSaveable { mutableStateOf("") }
+    var holidayApplicant by rememberSaveable { mutableStateOf("contract") }
+    var holidayLoanDate by rememberSaveable { mutableStateOf("") }
+    var holidayStatusDate by rememberSaveable { mutableStateOf("") }
+    var vvkQuery by rememberSaveable { mutableStateOf("") }
     var postSalary by rememberSaveable { mutableStateOf("") }
     var rankSalary by rememberSaveable { mutableStateOf("") }
     var years by rememberSaveable { mutableStateOf("") }
@@ -66,6 +80,17 @@ fun CalculationsScreen() {
                 }
             }
         }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                listOf("debt" to "Долги и каникулы", "vvk850" to "Перечень ВВК № 850").forEach { (id, label) ->
+                    Surface(
+                        onClick = { tab = id }, modifier = Modifier.weight(1f),
+                        color = if (tab == id) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                        shape = MaterialTheme.shapes.medium
+                    ) { Text(label, Modifier.padding(vertical = 12.dp, horizontal = 8.dp), style = MaterialTheme.typography.labelMedium) }
+                }
+            }
+        }
         when (tab) {
             "wound" -> {
                 item {
@@ -73,7 +98,23 @@ fun CalculationsScreen() {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text("Выплаты при ранении", style = MaterialTheme.typography.titleLarge)
                             Text("Дата увечья", style = MaterialTheme.typography.labelLarge)
-                            ChoiceRow(listOf("После 12.11.2024" to true, "До 13.11.2024" to false), after) { after = it }
+                            ChoiceRow(
+                                listOf(
+                                    "До 13.11.2024" to "beforeNov13",
+                                    "13.11.2024" to "nov13",
+                                    "С 14.11.2024" to "fromNov14"
+                                ),
+                                injuryDateCategory
+                            ) { injuryDateCategory = it }
+                            if (disability) {
+                                Text("Дата увечья для выплаты при инвалидности по Указу № 968", style = MaterialTheme.typography.labelLarge)
+                                Text(
+                                    if (injuryDateCategory == "fromNov14") "Применяется общий механизм 4 млн ₽ с учётом ранее выплаченной суммы."
+                                    else "Для увечий до 14.11.2024 предусмотрен отдельный маршрут выплаты через Фонд «Защитники Отечества» при соблюдении условий.",
+                                    color = VoenColors.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
                             Text("Степень тяжести по справке", style = MaterialTheme.typography.labelLarge)
                             ChoiceRow(listOf("Тяжёлое" to "heavy", "Лёгкое" to "light", "Иное" to "other"), severity) { severity = it }
                             Text("Установлена инвалидность", style = MaterialTheme.typography.labelLarge)
@@ -85,21 +126,35 @@ fun CalculationsScreen() {
                             OutlinedTextField(paid, { paid = it.take(18) }, Modifier.fillMaxWidth(), label = { Text("Уже выплачено по Указу № 98, ₽") })
                             Text("Увольнение по негодности вследствие военной травмы", style = MaterialTheme.typography.labelLarge)
                             ChoiceRow(listOf("Нет" to false, "Да" to true), dismissed) { dismissed = it }
+                            if (dismissed) {
+                                Text("Категория службы для пособия по ч. 12 ст. 3 Закона № 306-ФЗ", style = MaterialTheme.typography.labelLarge)
+                                ChoiceRow(listOf("Контракт / предусмотренный законом доброволец" to "contract", "Призыв / военные сборы" to "draft"), injuryServiceType) { injuryServiceType = it }
+                            }
                         }
                     }
                 }
                 item {
-                    val base = if (disability) 4_000_000.0 else if (!after) 3_000_000.0 else when (severity) { "heavy" -> 3_000_000.0; "light" -> 1_000_000.0; else -> 100_000.0 }
-                    val insurance = if (disability) listOf(2_656_198.36, 1_770_798.92, 885_399.46)[group - 1] else when (severity) { "heavy" -> 354_159.77; "light" -> 88_539.95; else -> 0.0 }
+                    val injuryBase = if (injuryDateCategory == "beforeNov13") 3_000_000.0 else when (severity) {
+                        "heavy" -> 3_000_000.0
+                        "light" -> 1_000_000.0
+                        else -> 100_000.0
+                    }
+                    val disabilityRouteAvailable = injuryDateCategory == "fromNov14"
+                    val base = if (disability) 4_000_000.0 else injuryBase
+                    val insurance = if (disability) listOf(2_762_446.29, 1_841_630.87, 920_815.44)[group - 1] else when (severity) { "heavy" -> 368_326.17; "light" -> 92_081.53; else -> 0.0 }
                     val topUp = (base - number(paid)).coerceAtLeast(0.0)
                     ResultCard("Предварительный результат", listOf(
-                        "Расчётный итог по Указу № 98" to rub(base),
+                        "Расчётный итог по Указу № 98 / № 968" to rub(base),
                         "Остаток с учётом указанной выплаты" to rub(topUp),
+                        "Маршрут по инвалидности" to if (disability) {
+                            if (disabilityRouteAvailable) "Указ № 968: итог 4 млн ₽ с зачётом ранее выплаченного"
+                            else "Увечье до 14.11.2024: проверить порядок через Фонд «Защитники Отечества»"
+                        } else "Не применимо",
                         "Страховая сумма по таблице-ориентиру" to if (insurance > 0) rub(insurance) else "Не рассчитана",
-                        "Пособие при увольнении" to if (dismissed) rub(3_541_597.80) else "Не учитывается"
+                        "Пособие по ч. 12 ст. 3 Закона № 306-ФЗ" to if (dismissed) rub(if (injuryServiceType == "contract") 3_683_261.71 else 1_841_630.87) else "Не учитывается"
                     ))
                 }
-                item { WarningCard("Важно: страховые суммы и пособие в этом ориентире взяты из исходной памятки за 2025 год и могли измениться. Переходные правила для даты ранения, основания и документы необходимо проверить отдельно. Значения не являются решением о назначении выплаты.") }
+                item { WarningCard("Для увечий до 13.11.2024 сохранён прежний общий размер 3 млн ₽ по Указу № 98 для предусмотренных категорий. С 13.11.2024 применяются суммы по степени тяжести: 3 млн / 1 млн / 100 тыс. ₽ при выполнении условий Указа № 967 и ПП № 1534. Механизм 4 млн ₽ по Указу № 968 применяется к увечьям, полученным с 14.11.2024, с зачётом ранее выплаченного; более ранние случаи требуют отдельного маршрута через Фонд «Защитники Отечества». Выплаты по 52-ФЗ и пособие по ч. 12 ст. 3 Закона № 306-ФЗ — самостоятельные основания. Это ориентир, а не решение о назначении выплаты.") }
             }
             "severance" -> {
                 item {
@@ -147,6 +202,133 @@ fun CalculationsScreen() {
                     }
                 }
                 item { WarningCard("Возрастные пределы зависят от звания, пола, даты и переходных положений законодательства, а также от специальных правил и условий контракта. Результат — не вывод о дате увольнения.") }
+            }
+            "debt" -> {
+                item {
+                    PremiumCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("Проверка условий прекращения долга", style = MaterialTheme.typography.titleLarge)
+                            Text("Специальный механизм ч. 1 ст. 2.1 Закона № 377-ФЗ (в редакции № 156-ФЗ).", color = VoenColors.onSurfaceVariant)
+                            Text("Кто заключил контракт?", style = MaterialTheme.typography.labelLarge)
+                            ChoiceRow(
+                                listOf("Мобилизованный" to "mobilized", "Срочник (не курсант)" to "conscript", "Гражданин, не проходивший службу" to "other"),
+                                debtServiceStatus
+                            ) { debtServiceStatus = it }
+                            Text("Кто является заёмщиком?", style = MaterialTheme.typography.labelLarge)
+                            ChoiceRow(listOf("Сам контрактник" to "contractor", "Супруг(а)" to "spouse"), debtBorrower) { debtBorrower = it }
+                            OutlinedTextField(debtContractDate, { debtContractDate = it.take(10) }, Modifier.fillMaxWidth(), label = { Text("Дата заключения контракта, ГГГГ-ММ-ДД") }, singleLine = true)
+                            OutlinedTextField(debtContractYears, { debtContractYears = it.filter(Char::isDigit).take(2) }, Modifier.fillMaxWidth(), label = { Text("Срок контракта, полных лет") }, singleLine = true)
+                            Text("Состояние взыскания на 01.05.2026", style = MaterialTheme.typography.labelLarge)
+                            Text("Отметьте хотя бы одно условие, которое уже существовало до 1 мая 2026 года:", color = VoenColors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                Checkbox(checked = debtHasCourtAct, onCheckedChange = { debtHasCourtAct = it })
+                                Text("Вступил в силу судебный акт о взыскании")
+                            }
+                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                Checkbox(checked = debtHasWrit, onCheckedChange = { debtHasWrit = it })
+                                Text("Выдан исполнительный документ")
+                            }
+                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                Checkbox(checked = debtHasEnforcement, onCheckedChange = { debtHasEnforcement = it })
+                                Text("Возбуждено ИП или документ предъявлен к исполнению")
+                            }
+                            OutlinedTextField(debtAmount, { debtAmount = it.take(18) }, Modifier.fillMaxWidth(), label = { Text("Совокупный размер подходящих долгов семьи, ₽") }, singleLine = true)
+                        }
+                    }
+                }
+                item {
+                    val contractDate = runCatching { LocalDate.parse(debtContractDate) }.getOrNull()
+                    val yearsValue = debtContractYears.toIntOrNull() ?: 0
+                    val hasPreMayProceedings = debtHasCourtAct || debtHasWrit || debtHasEnforcement
+                    val amount = number(debtAmount)
+                    val validDate = contractDate != null && !contractDate.isBefore(LocalDate.of(2026, 5, 1)) && !contractDate.isAfter(LocalDate.now())
+                    val serviceEligible = debtServiceStatus in setOf("mobilized", "conscript", "other")
+                    val eligible = validDate && yearsValue >= 1 && serviceEligible && hasPreMayProceedings && amount > 0
+                    val status = when {
+                        contractDate == null -> "Укажите корректную дату контракта"
+                        contractDate.isAfter(LocalDate.now()) -> "Дата контракта ещё не наступила"
+                        contractDate.isBefore(LocalDate.of(2026, 5, 1)) -> "Дата контракта не соответствует ч. 1 ст. 2.1"
+                        yearsValue < 1 -> "Срок контракта должен быть не менее одного года"
+                        !hasPreMayProceedings -> "Не подтверждена судебная / исполнительная стадия до 01.05.2026"
+                        amount <= 0 -> "Укажите совокупную сумму долга"
+                        else -> "По введённым данным условия предварительно соблюдены"
+                    }
+                    val covered = if (eligible) amount.coerceAtMost(10_000_000.0) else 0.0
+                    ResultCard("Предварительная проверка", listOf(
+                        "Результат" to status,
+                        "Заёмщик" to if (debtBorrower == "spouse") "Супруг(а) контрактника" else "Контрактник",
+                        "Сумма в пределах совокупного лимита" to if (eligible) rub(covered) else "Не рассчитывается",
+                        "Сумма сверх лимита" to if (eligible && amount > 10_000_000.0) rub(amount - 10_000_000.0) else "Нет / не определена"
+                    ))
+                }
+                item {
+                    WarningCard("Это проверка только специального основания ч. 1 ст. 2.1 Закона № 377-ФЗ. Контракт должен быть заключён в ВС РФ не ранее 01.05.2026 сроком от года для выполнения задач СВО; для контрактника применимы три указанные законом категории. До 01.05.2026 должен существовать судебный акт о взыскании и/или исполнительная стадия. Лимит 10 млн ₽ общий по подходящим обязательствам. Прекращение долга не происходит по одной отметке в приложении — документы и условия проверяет кредитор.")
+                }
+                item {
+                    PremiumCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Проверка права на кредитные каникулы", style = MaterialTheme.typography.titleMedium)
+                            Text("Закон № 377-ФЗ, статья 1. Право на каникулы есть у мобилизованного, контрактника, добровольца, а также члена их семьи при выполнении условий закона. Кредит должен быть получен до даты мобилизации / начала участия в СВО / подписания контракта добровольцем.", style = MaterialTheme.typography.bodyMedium)
+                            Text("Кто обращается?", style = MaterialTheme.typography.labelLarge)
+                            ChoiceRow(listOf("Сам военнослужащий / участник" to "service", "Член семьи" to "family"), holidayApplicant) { holidayApplicant = it }
+                            OutlinedTextField(
+                                holidayLoanDate,
+                                { holidayLoanDate = it.take(10) },
+                                Modifier.fillMaxWidth(),
+                                label = { Text("Дата заключения кредитного договора, ГГГГ-ММ-ДД") },
+                                singleLine = true
+                            )
+                            OutlinedTextField(
+                                holidayStatusDate,
+                                { holidayStatusDate = it.take(10) },
+                                Modifier.fillMaxWidth(),
+                                label = { Text("Дата мобилизации / начала участия / контракта добровольца") },
+                                singleLine = true
+                            )
+                            val loanDate = runCatching { LocalDate.parse(holidayLoanDate) }.getOrNull()
+                            val statusDate = runCatching { LocalDate.parse(holidayStatusDate) }.getOrNull()
+                            val loanBeforeStatus = loanDate != null && statusDate != null && loanDate.isBefore(statusDate)
+                            val validLoanDates = loanDate != null && statusDate != null && !loanDate.isAfter(LocalDate.now()) && !statusDate.isAfter(LocalDate.now())
+                            ResultCard("Предварительный результат", listOf(
+                                "Проверка дат" to when {
+                                    !validLoanDates -> "Введите корректные непредстоящие даты"
+                                    loanBeforeStatus -> "Кредит заключён до указанной даты участия"
+                                    else -> "Кредит не предшествует дате участия — условие не подтверждено"
+                                },
+                                "Кто обращается" to if (holidayApplicant == "family") "Член семьи участника" else "Сам участник",
+                                "Можно ли обратиться" to if (validLoanDates && loanBeforeStatus) "Предварительно да, если статус входит в ст. 1 Закона № 377-ФЗ" else "Нужно проверить иные основания"
+                            ))
+                            Text("Требование можно направить в период действия кредитного договора, но не позднее 31.12.2026. Его может подать представитель при подтверждении полномочий. Кредитор рассматривает требование не более 10 дней; при отсутствии ответа в течение 15 дней после направления льготный период считается установленным при соблюдении закона.", style = MaterialTheme.typography.bodySmall, color = VoenColors.onSurfaceVariant)
+                            Text("Срок льготного периода: длительность мобилизации / участия в СВО / контракта добровольца + 180 дней. Период может продлеваться на стационарное лечение из-за увечья или заболевания, полученных при выполнении задач, либо на время признания судом безвестно отсутствующим.", style = MaterialTheme.typography.bodySmall, color = VoenColors.onSurfaceVariant)
+                            Text("Это проверка только базового условия даты кредита и не учитывает специальные категории задач с 06.08.2024, требования к виду кредита и все исключения закона. Отметка приложения не создаёт право на каникулы: решение и документы проверяет кредитор.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                }
+            }
+            "vvk850" -> {
+                item {
+                    PremiumCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Перечень № 850 — поиск по 35 позициям", style = MaterialTheme.typography.titleLarge)
+                            Text("Поиск по названию или ключевому признаку. Описание сокращено для навигации; перед обращением сверяйте точную формулировку пункта приказа.", style = MaterialTheme.typography.bodySmall, color = VoenColors.onSurfaceVariant)
+                            OutlinedTextField(vvkQuery, { vvkQuery = it.take(120) }, Modifier.fillMaxWidth(), label = { Text("Например: диабет, гепатит, зрение, суставы") }, singleLine = true)
+                            Text("Найдено: ${vvk850Catalog.count { "${it.number} ${it.title} ${it.detail}".contains(vvkQuery.trim(), ignoreCase = true) }} из 35", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+                        }
+                    }
+                }
+                vvk850Catalog.filter { "${it.number} ${it.title} ${it.detail}".contains(vvkQuery.trim(), ignoreCase = true) }.forEach { itemEntry ->
+                    item {
+                        PremiumCard(Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                                Text("${itemEntry.number}. ${itemEntry.title}", style = MaterialTheme.typography.titleSmall)
+                                Text(itemEntry.detail, style = MaterialTheme.typography.bodySmall, color = VoenColors.onSurfaceVariant)
+                            }
+                        }
+                    }
+                }
+                item {
+                    WarningCard("Приказ МО РФ от 20.12.2025 № 850 с изменениями по приказу № 286 регулирует ограничения при приёме на контракт граждан с категорией годности «В» в период мобилизации, военного положения и в военное время. Это не самостоятельное основание для увольнения уже проходящего службу военнослужащего. Окончательное решение принимается уполномоченной ВВК по документам. ПП РФ № 565 применяется в редакции с изменениями по ПП РФ № 1526, действующими с 28.11.2026.")
+                }
             }
             else -> {
                 item {

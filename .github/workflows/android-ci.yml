@@ -6,13 +6,22 @@ on:
       - main
       - "fix/**"
       - "release/**"
+  pull_request:
+    branches:
+      - main
+      - "release/**"
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - ready_for_review
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: android-ci-${{ github.ref }}
+  group: android-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -21,7 +30,10 @@ jobs:
     runs-on: ubuntu-latest
     env:
       YANDEX_APP_OPEN_AD_UNIT_ID: ${{ secrets.YANDEX_APP_OPEN_AD_UNIT_ID }}
-      RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+      YANDEX_BANNER_AD_UNIT_ID: ${{ secrets.YANDEX_BANNER_AD_UNIT_ID }}
+      RELEASE_KEYSTORE_BASE64_1: ${{ secrets.RELEASE_KEYSTORE_BASE64_1 }}
+      RELEASE_KEYSTORE_BASE64_2: ${{ secrets.RELEASE_KEYSTORE_BASE64_2 }}
+      RELEASE_KEYSTORE_BASE64_3: ${{ secrets.RELEASE_KEYSTORE_BASE64_3 }}
       RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
       RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
       RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
@@ -43,11 +55,24 @@ jobs:
       - name: Prepare optional release signing key
         shell: bash
         run: |
-          if [ -n "$RELEASE_KEYSTORE_BASE64" ]; then
-            printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/voen-release.jks"
-            echo "RELEASE_STORE_FILE=$RUNNER_TEMP/voen-release.jks" >> "$GITHUB_ENV"
+          set -euo pipefail
+          if [ -n "$RELEASE_KEYSTORE_BASE64_1" ] && [ -n "$RELEASE_KEYSTORE_BASE64_2" ] && [ -n "$RELEASE_KEYSTORE_BASE64_3" ] && [ -n "$RELEASE_STORE_PASSWORD" ] && [ -n "$RELEASE_KEY_ALIAS" ] && [ -n "$RELEASE_KEY_PASSWORD" ]; then
+            KEYSTORE="$RUNNER_TEMP/voen-release.jks"
+            CLEAN_B64="$(printf '%s%s%s' "$RELEASE_KEYSTORE_BASE64_1" "$RELEASE_KEYSTORE_BASE64_2" "$RELEASE_KEYSTORE_BASE64_3" | tr -d '[:space:]')"
+            echo "Normalized Base64 character count: ${#CLEAN_B64}"
+            printf '%s' "$CLEAN_B64" | sha256sum | awk '{print "Normalized Base64 SHA256: "$1}'
+            printf '%s' "$CLEAN_B64" | base64 --decode > "$KEYSTORE"
+            sha256sum "$KEYSTORE" | awk '{print "Decoded keystore SHA256: "$1}'
+            test -s "$KEYSTORE"
+            echo "Decoded keystore size: $(wc -c < "$KEYSTORE") bytes"
+            if ! keytool -list -keystore "$KEYSTORE" -storetype JKS -storepass "$RELEASE_STORE_PASSWORD" -alias "$RELEASE_KEY_ALIAS"; then
+              echo "::error::Keystore decoded, but JKS validation failed. Check RELEASE_STORE_PASSWORD and RELEASE_KEY_ALIAS against the local keystore."
+              exit 1
+            fi
+            echo "Release keystore format, password and alias verified."
+            echo "RELEASE_STORE_FILE=$KEYSTORE" >> "$GITHUB_ENV"
           else
-            echo "::warning::Release signing secrets are not configured. Release artifacts will be unsigned and must not be uploaded to RuStore."
+            echo "::warning::Release signing secrets are missing or incomplete. Release APK/AAB will be built only for compile verification and will not be uploaded."
           fi
 
       - name: Run unit tests
@@ -66,11 +91,25 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
-      - name: Upload release candidates
+      - name: Verify Release APK and AAB signatures
+        if: env.RELEASE_KEYSTORE_BASE64_1 != '' && env.RELEASE_KEYSTORE_BASE64_2 != '' && env.RELEASE_KEYSTORE_BASE64_3 != '' && env.RELEASE_STORE_PASSWORD != '' && env.RELEASE_KEY_ALIAS != '' && env.RELEASE_KEY_PASSWORD != ''
+        shell: bash
+        run: |
+          APK="app/build/outputs/apk/release/app-release.apk"
+          AAB="app/build/outputs/bundle/release/app-release.aab"
+          test -f "$APK"
+          test -f "$AAB"
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -n "$APKSIGNER"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+          jarsigner -verify "$AAB"
+
+      - name: Upload signed Release APK and AAB
+        if: env.RELEASE_KEYSTORE_BASE64_1 != '' && env.RELEASE_KEYSTORE_BASE64_2 != '' && env.RELEASE_KEYSTORE_BASE64_3 != '' && env.RELEASE_STORE_PASSWORD != '' && env.RELEASE_KEY_ALIAS != '' && env.RELEASE_KEY_PASSWORD != ''
         uses: actions/upload-artifact@v4
         with:
-          name: voen-app-release-candidate
+          name: voen-app-release
           path: |
-            app/build/outputs/apk/release/*.apk
-            app/build/outputs/bundle/release/*.aab
+            app/build/outputs/apk/release/app-release.apk
+            app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error

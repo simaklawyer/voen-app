@@ -57,6 +57,9 @@ fun CaseScreen(initialStage: Int = 0, onOpenArticle: (String) -> Unit) {
     var stage by rememberSaveable(initialStage) { mutableStateOf(initialStage.coerceIn(0, 6)) }
     var date by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
     var note by rememberSaveable { mutableStateOf("") }
+    var kasKnowledgeDate by rememberSaveable { mutableStateOf("") }
+    var editingKas by remember { mutableStateOf<CaseRecord?>(null) }
+    var editKasDate by rememberSaveable { mutableStateOf("") }
     var editing by remember { mutableStateOf<CaseRecord?>(null) }
     var editNote by rememberSaveable { mutableStateOf("") }
     var deleteTarget by rememberSaveable { mutableStateOf<String?>(null) }
@@ -71,7 +74,15 @@ fun CaseScreen(initialStage: Int = 0, onOpenArticle: (String) -> Unit) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("Новое дело", style = MaterialTheme.typography.titleLarge)
                     OutlinedTextField(title, { title = it.take(120) }, Modifier.fillMaxWidth(), label = { Text("Название ситуации") }, placeholder = { Text("Например: направление на ВВК") }, singleLine = true)
-                    OutlinedTextField(date, { date = it.take(10) }, Modifier.fillMaxWidth(), label = { Text("Дата начала, ГГГГ-ММ-ДД") }, singleLine = true)
+                    OutlinedTextField(date, { date = it.take(10) }, Modifier.fillMaxWidth(), label = { Text("Дата начала дела, ГГГГ-ММ-ДД") }, singleLine = true)
+                    OutlinedTextField(
+                        kasKnowledgeDate,
+                        { kasKnowledgeDate = it.take(10) },
+                        Modifier.fillMaxWidth(),
+                        label = { Text("Дата, когда стало известно о нарушении (для срока КАС РФ)") },
+                        placeholder = { Text("Необязательно, ГГГГ-ММ-ДД") },
+                        singleLine = true
+                    )
                     Text("Текущая стадия", style = MaterialTheme.typography.labelLarge)
                     caseStageCatalog.forEach { item ->
                         Surface(
@@ -88,12 +99,16 @@ fun CaseScreen(initialStage: Int = 0, onOpenArticle: (String) -> Unit) {
                     OutlinedTextField(note, { note = it.take(1000) }, Modifier.fillMaxWidth(), label = { Text("Заметка, номер, подтверждение") }, minLines = 2)
                     Button(
                         onClick = {
-                            if (title.isNotBlank() && runCatching { LocalDate.parse(date) }.isSuccess) {
-                                scope.launch { store.add(title.trim(), stage, date, note.trim()) }
-                                title = ""; note = ""; stage = 0; date = LocalDate.now().toString()
+                            if (title.isNotBlank() && runCatching { LocalDate.parse(date) }.isSuccess &&
+                                (kasKnowledgeDate.isBlank() || runCatching { LocalDate.parse(kasKnowledgeDate) }.isSuccess)) {
+                                scope.launch {
+                                    store.add(title.trim(), stage, date, note.trim(), kasKnowledgeDate.takeIf { it.isNotBlank() })
+                                }
+                                title = ""; note = ""; stage = 0; date = LocalDate.now().toString(); kasKnowledgeDate = ""
                             }
                         },
-                        enabled = title.isNotBlank() && runCatching { LocalDate.parse(date) }.isSuccess,
+                        enabled = title.isNotBlank() && runCatching { LocalDate.parse(date) }.isSuccess &&
+                            (kasKnowledgeDate.isBlank() || runCatching { LocalDate.parse(kasKnowledgeDate) }.isSuccess),
                         modifier = Modifier.fillMaxWidth()
                     ) { Text("Сохранить дело") }
                 }
@@ -104,6 +119,8 @@ fun CaseScreen(initialStage: Int = 0, onOpenArticle: (String) -> Unit) {
         items(records, key = { it.id }) { record ->
             val current = caseStageCatalog.first { it.id == record.stage }
             val days = runCatching { ChronoUnit.DAYS.between(LocalDate.parse(record.startedOn), LocalDate.now()).toInt() }.getOrNull()
+            val kasDeadline = record.kasKnowledgeDate?.let { runCatching { LocalDate.parse(it).plusMonths(3) }.getOrNull() }
+            val kasDaysLeft = kasDeadline?.let { ChronoUnit.DAYS.between(LocalDate.now(), it).toInt() }
             PremiumCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -114,6 +131,17 @@ fun CaseScreen(initialStage: Int = 0, onOpenArticle: (String) -> Unit) {
                     Text("Текущая ситуация: ${current.sign}", color = VoenColors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                     Text("Следующий шаг: ${current.next}", style = MaterialTheme.typography.bodyMedium)
                     if (record.note.isNotBlank()) Text(record.note, color = VoenColors.onSurfaceVariant)
+                    if (kasDeadline != null && kasDaysLeft != null) {
+                        Text(
+                            "Ориентировочный трёхмесячный срок по ч. 1 ст. 219 КАС РФ: ${kasDeadline}. " +
+                                if (kasDaysLeft >= 0) "Осталось дней: ${kasDaysLeft}." else "Ориентир пропущен на ${-kasDaysLeft} дн.",
+                            color = if (kasDaysLeft < 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                    TextButton(onClick = { editingKas = record; editKasDate = record.kasKnowledgeDate.orEmpty() }) {
+                        Text(if (record.kasKnowledgeDate.isNullOrBlank()) "Добавить дату для срока КАС РФ" else "Изменить дату для срока КАС РФ")
+                    }
                     Text("Изменить стадию", style = MaterialTheme.typography.labelLarge)
                     caseStageCatalog.forEach { item ->
                         if (item.id != record.stage) {
@@ -135,6 +163,37 @@ fun CaseScreen(initialStage: Int = 0, onOpenArticle: (String) -> Unit) {
             dismissButton = { TextButton(onClick = { editing = null }) { Text("Отмена") } }
         )
     }
+
+    editingKas?.let { record ->
+        AlertDialog(
+            onDismissRequest = { editingKas = null },
+            title = { Text("Дата для контроля срока КАС РФ") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        editKasDate,
+                        { editKasDate = it.take(10) },
+                        label = { Text("Когда стало известно о нарушении, ГГГГ-ММ-ДД") },
+                        placeholder = { Text("Оставьте пустым, чтобы убрать дату") },
+                        singleLine = true
+                    )
+                    Text("Трёхмесячный срок — общий ориентир по ч. 1 ст. 219 КАС РФ, а не универсальный срок для любого спора. Для отдельных требований предусмотрены специальные сроки; возможно восстановление пропущенного срока при наличии оснований.", style = MaterialTheme.typography.bodySmall, color = VoenColors.onSurfaceVariant)
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    enabled = editKasDate.isBlank() || runCatching { LocalDate.parse(editKasDate) }.isSuccess,
+                    onClick = {
+                        val value = editKasDate.takeIf { it.isNotBlank() }
+                        scope.launch { store.updateKasKnowledgeDate(record.id, value) }
+                        editingKas = null
+                    }
+                ) { Text("Сохранить") }
+            },
+            dismissButton = { TextButton(onClick = { editingKas = null }) { Text("Отмена") } }
+        )
+    }
+
     deleteTarget?.let { id ->
         AlertDialog(
             onDismissRequest = { deleteTarget = null }, title = { Text("Удалить карточку?") },

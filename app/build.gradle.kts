@@ -4,10 +4,15 @@ plugins {
     alias(libs.plugins.compose.compiler)
 }
 
-val yandexAppOpenAdUnitId = providers.gradleProperty("YANDEX_APP_OPEN_AD_UNIT_ID")
-    .orElse(providers.environmentVariable("YANDEX_APP_OPEN_AD_UNIT_ID"))
-    .orNull
-    .orEmpty()
+val yandexAppOpenAdUnitId =
+    providers.gradleProperty("YANDEX_APP_OPEN_AD_UNIT_ID").orNull?.takeIf { it.isNotBlank() }
+        ?: providers.environmentVariable("YANDEX_APP_OPEN_AD_UNIT_ID").orNull?.takeIf { it.isNotBlank() }
+        ?: "R-M-20648571-2"
+
+val yandexBannerAdUnitId =
+    providers.gradleProperty("YANDEX_BANNER_AD_UNIT_ID").orNull?.takeIf { it.isNotBlank() }
+        ?: providers.environmentVariable("YANDEX_BANNER_AD_UNIT_ID").orNull?.takeIf { it.isNotBlank() }
+        ?: "R-M-20648571-1"
 
 val releaseStoreFile = providers.environmentVariable("RELEASE_STORE_FILE").orNull
 val releaseStorePassword = providers.environmentVariable("RELEASE_STORE_PASSWORD").orNull
@@ -38,6 +43,7 @@ android {
         if (hasReleaseSigning) {
             create("release") {
                 storeFile = file(releaseStoreFile!!)
+                storeType = "JKS"
                 storePassword = releaseStorePassword
                 keyAlias = releaseKeyAlias
                 keyPassword = releaseKeyPassword
@@ -48,6 +54,7 @@ android {
     buildTypes {
         debug {
             buildConfigField("String", "YANDEX_APP_OPEN_AD_UNIT_ID", "\"demo-appopenad-yandex\"")
+            buildConfigField("String", "YANDEX_BANNER_AD_UNIT_ID", "\"demo-banner-yandex\"")
             buildConfigField("boolean", "YANDEX_ADS_ENABLED", "true")
         }
         release {
@@ -58,9 +65,14 @@ android {
                 "\"${yandexAppOpenAdUnitId}\""
             )
             buildConfigField(
+                "String",
+                "YANDEX_BANNER_AD_UNIT_ID",
+                "\"${yandexBannerAdUnitId}\""
+            )
+            buildConfigField(
                 "boolean",
                 "YANDEX_ADS_ENABLED",
-                yandexAppOpenAdUnitId.isNotBlank().toString()
+                (yandexAppOpenAdUnitId.isNotBlank() && yandexBannerAdUnitId.isNotBlank()).toString()
             )
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
@@ -86,6 +98,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.process)
     implementation(libs.yandex.mobileads)
+    implementation(libs.yandex.mobileads.compose)
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
