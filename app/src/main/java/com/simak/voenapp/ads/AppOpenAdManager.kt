@@ -73,8 +73,6 @@ class AppOpenAdManager(application: Application) :
         // cause us to miss the first foreground lifecycle event.
         ProcessLifecycleOwner.get().lifecycle.addObserver(processObserver)
         application.registerActivityLifecycleCallbacks(this)
-        launchCount = preferences.getInt(KEY_LAUNCH_COUNT, 0) + 1
-        preferences.edit().putInt(KEY_LAUNCH_COUNT, launchCount).apply()
     }
 
     fun initialize() {
@@ -88,6 +86,8 @@ class AppOpenAdManager(application: Application) :
     }
 
     private fun onAppForegrounded() {
+        launchCount = preferences.getInt(KEY_LAUNCH_COUNT, 0) + 1
+        preferences.edit().putInt(KEY_LAUNCH_COUNT, launchCount).apply()
         isProcessForegrounded = true
         foregroundStartedAt = SystemClock.elapsedRealtime()
         hasShownInThisForeground = false
