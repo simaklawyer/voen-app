@@ -42,6 +42,7 @@ import androidx.compose.material.icons.outlined.NorthEast
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
@@ -50,6 +51,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -66,6 +68,7 @@ import com.simak.voenapp.ui.components.PremiumCard
 import com.simak.voenapp.ui.components.SectionEyebrow
 import com.simak.voenapp.ui.components.ToolCard
 import com.simak.voenapp.ui.theme.VoenColors
+import kotlinx.coroutines.launch
 
 private data class OnboardingRole(
     val title: String,
@@ -77,12 +80,30 @@ private data class OnboardingRole(
 fun ProfileScreen(repository: ContentRepository, userStore: UserPreferencesStore, onOpenArticle: (String) -> Unit) {
     val state by userStore.state.collectAsState(initial = com.simak.voenapp.data.UserReadingState())
     val role by userStore.role.collectAsState(initial = "Военнослужащий")
+    val scope = rememberCoroutineScope()
     val favoriteArticles = state.favorites.mapNotNull(repository::article).map { it.meta }
     val historyArticles = state.history.mapNotNull(repository::article).map { it.meta }
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { SectionEyebrow("Ваш профиль") }
         item { Text("Профиль", style = androidx.compose.material3.MaterialTheme.typography.headlineLarge) }
-        item { PremiumCard(modifier = Modifier.fillMaxWidth()) { Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { Text(role, style = androidx.compose.material3.MaterialTheme.typography.titleLarge); Text("${favoriteArticles.size} избранных · ${historyArticles.size} в истории чтения", color = VoenColors.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium) } } }
+        item {
+            PremiumCard(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Показывать материалы для:", style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
+                    Text(role, style = androidx.compose.material3.MaterialTheme.typography.titleLarge)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf("Военнослужащий", "Член семьи", "Призывник").forEach { option ->
+                            FilterChip(
+                                selected = role == option,
+                                onClick = { scope.launch { userStore.setRole(option) } },
+                                label = { Text(option) }
+                            )
+                        }
+                    }
+                    Text("${favoriteArticles.size} избранных · ${historyArticles.size} в истории чтения", color = VoenColors.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
         item { SectionEyebrow("Сохранённое") }
         item { SectionEyebrow("Избранное · ${favoriteArticles.size}") }
         items(favoriteArticles, key = { "favorite-${it.id}" }) { article ->
