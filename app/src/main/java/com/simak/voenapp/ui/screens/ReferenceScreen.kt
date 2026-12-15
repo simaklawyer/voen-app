@@ -38,7 +38,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 private data class HospitalEntry(val region: String, val city: String, val name: String, val phone: String)
-private data class PracticeEntry(val id: String, val title: String, val date: String, val court: String, val kind: String, val summary: String, val points: List<String>, val urls: List<String>)
+private data class PracticeEntry(val id: String, val title: String, val date: String, val court: String, val kind: String, val summary: String, val sourceNote: String, val points: List<String>, val urls: List<String>)
 private data class LegalAct(val id: String, val category: String, val title: String, val revision: String, val summary: String, val url: String)
 private data class ContactPhone(val label: String, val dial: String)
 private data class ContactEmail(val label: String, val address: String)
@@ -111,6 +111,7 @@ fun ReferenceScreen() {
             PracticeEntry(
                 item.optString("id"), item.optString("title"), item.optString("date"),
                 item.optString("court"), item.optString("kind"), item.optString("summary"),
+                item.optString("sourceNote"),
                 (0 until points.length()).map { points.getString(it) },
                 (0 until urls.length()).map { urls.getString(it) }
             )
@@ -238,6 +239,9 @@ fun ReferenceScreen() {
                                 Text(item.summary, style = MaterialTheme.typography.bodyMedium)
                                 if (expandedId == item.id) {
                                     item.points.forEachIndexed { index, point -> Text("${index + 1}. $point", style = MaterialTheme.typography.bodySmall) }
+                                    if (item.sourceNote.isNotBlank()) {
+                                        Text(item.sourceNote, color = VoenColors.onSurfaceVariant, style = MaterialTheme.typography.labelSmall)
+                                    }
                                     item.urls.forEachIndexed { index, url ->
                                         TextButton(onClick = { openExternal(context, url) }) {
                                             Text(if (index == 0) "Открыть судебный акт" else "Дополнительный источник")
