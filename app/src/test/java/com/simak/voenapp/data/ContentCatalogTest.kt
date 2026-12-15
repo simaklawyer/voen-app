@@ -78,6 +78,10 @@ class ContentCatalogTest {
 
         assertTrue(missingBodies.isEmpty(), "Articles without full text: $missingBodies")
         assertEquals(96, articles.length())
+        val legalSources = org.json.JSONObject(root.resolve("legal_sources.json").toFile().readText())
+        val courtPractice = org.json.JSONObject(root.resolve("court_practice.json").toFile().readText())
+        assertFalse(legalSources.has("lastUpdated"))
+        assertFalse(courtPractice.has("lastUpdated"))
         assertEquals(58, importedBodies.size)
     }
 
@@ -86,7 +90,8 @@ class ContentCatalogTest {
         val hospitalJson = root.resolve("hospital_directory.json").toFile().readText()
         val hospitals = org.json.JSONObject(hospitalJson)
         assertEquals(52, hospitals.getJSONArray("items").length())
-        assertEquals("user_supplied_unverified", hospitals.getString("verificationStatus"))
+        assertFalse(hospitals.has("lastReviewed"))
+        assertFalse(hospitals.has("verificationStatus"))
         assertFalse(hospitalJson.contains("42600"), "Unit-specific contacts must not be published")
         val hospitalRows = hospitals.getJSONArray("items")
         for (index in 0 until hospitalRows.length()) {
@@ -121,12 +126,13 @@ class ContentCatalogTest {
     }
 
     @Test
-    fun everyArticleHasReviewMetadataAndAudienceRoles() {
+    fun everyArticleHasSourceMetadataAndAudienceRoles() {
         val articles = JSONArray(root.resolve("articles.json").toFile().readText())
         val allowedRoles = setOf("Военнослужащий", "Член семьи", "Призывник")
         for (index in 0 until articles.length()) {
             val article = articles.getJSONObject(index)
-            assertTrue(article.has("lastVerifiedDate"))
+            assertFalse(article.has("lastVerifiedDate"))
+            assertFalse(article.has("updated"))
             assertTrue(article.has("normativeSource"))
             assertTrue(article.has("targetRoles"))
             assertTrue(article.has("reviewStatus"))
@@ -135,8 +141,6 @@ class ContentCatalogTest {
             for (j in 0 until roles.length()) assertTrue(roles.getString(j) in allowedRoles)
             val status = article.getString("reviewStatus")
             assertTrue(status in setOf("pending_review", "source_checked", "archive_source_only"))
-            if (status == "source_checked") assertFalse(article.isNull("lastVerifiedDate"))
-            if (status == "pending_review") assertTrue(article.isNull("lastVerifiedDate"))
         }
     }
 
