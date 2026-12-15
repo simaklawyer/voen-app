@@ -10,14 +10,12 @@ data class Section(
 
 data class ArticleMeta(
     val id: String,
-    val updated: String,
     val sectionId: String,
     val title: String,
     val summary: String,
     val tags: List<String>,
     val body: String = "",
     val sourceUrls: List<String> = emptyList(),
-    val lastVerifiedDate: String? = null,
     val normativeSource: List<String> = emptyList(),
     val targetRoles: List<String> = emptyList(),
     val reviewStatus: String = "pending_review"
