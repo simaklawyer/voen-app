@@ -9,7 +9,6 @@ class ArticleModelTest {
     fun articleWithoutBody_remainsExplicitlyIncomplete() {
         val meta = ArticleMeta(
             id = "test-article",
-            updated = "ноябрь 2026",
             sectionId = "test",
             title = "Тестовый материал",
             summary = "Краткое описание",
@@ -21,10 +20,9 @@ class ArticleModelTest {
 
     @Test
     fun articleWithBody_preservesProvidedContent() {
-        val body = "## Проверенный текст\nСодержание."
+        val body = "## Проверенный текст\\nСодержание."
         val meta = ArticleMeta(
             id = "test-article",
-            updated = "ноябрь 2026",
             sectionId = "test",
             title = "Тестовый материал",
             summary = "Краткое описание",
