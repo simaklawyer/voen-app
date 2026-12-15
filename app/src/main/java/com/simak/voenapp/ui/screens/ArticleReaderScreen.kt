@@ -80,7 +80,7 @@ fun ArticleReaderScreen(
         item {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack) { Icon(Icons.Outlined.ArrowBack, "Назад") }
-                SectionEyebrow("Запись · ${article.meta.updated}")
+                SectionEyebrow("ПРАВОВОЙ МАТЕРИАЛ")
                 Spacer(Modifier.weight(1f))
                 IconButton(onClick = { coroutineScope.launch { userStore.toggleFavorite(articleId) } }) {
                     Icon(if (isFavorite) Icons.Outlined.Bookmark else Icons.Outlined.BookmarkBorder, if (isFavorite) "Убрать из избранного" else "Сохранить")
@@ -101,17 +101,8 @@ fun ArticleReaderScreen(
             }
         }
         item {
-            Text(
-                "Дата относится к обновлению записи каталога и не подтверждает повторную проверку действующих норм права.",
-                style = MaterialTheme.typography.bodySmall,
-                color = VoenColors.onSurfaceVariant
-            )
-        }
-        item {
             val verificationText = when (article.meta.reviewStatus) {
-                "source_checked" -> "Проверены ключевые реквизиты источников" +
-                    (article.meta.lastVerifiedDate?.let { ": $it." } ?: ".") +
-                    " Это не заменяет проверку индивидуальных обстоятельств и применимой редакции закона."
+                "source_checked" -> "Проверены ключевые реквизиты источников. Это не заменяет проверку индивидуальных обстоятельств и применимой редакции закона."
                 "archive_source_only" -> "Источник: пользовательский архив. Публичный первоисточник для этого материала не подтверждён."
                 else -> "Правовая проверка материала ещё не завершена. Используйте текст только как предварительную справку и сверяйте каждую норму по первоисточнику."
             }
@@ -130,7 +121,7 @@ fun ArticleReaderScreen(
             }
         }
         if (article.meta.sourceUrls.isNotEmpty()) {
-            item { SourcePanel(article.meta.updated, article.meta.sourceUrls) }
+            item { SourcePanel(article.meta.sourceUrls) }
         }
         if (article.body.isBlank()) {
             item {
@@ -209,7 +200,7 @@ fun ArticleReaderScreen(
 }
 
 @Composable
-private fun SourcePanel(updated: String, sourceUrls: List<String>) {
+private fun SourcePanel(sourceUrls: List<String>) {
     val uriHandler = LocalUriHandler.current
     PremiumCard(modifier = Modifier.fillMaxWidth()) {
         Column(
@@ -217,11 +208,6 @@ private fun SourcePanel(updated: String, sourceUrls: List<String>) {
             verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
             SectionEyebrow("Первоисточники")
-            Text(
-                "Дата обновления записи: $updated. Ссылки приведены для самостоятельной проверки; дата обновления не означает, что нормы права были повторно проверены на эту дату.",
-                style = MaterialTheme.typography.bodySmall,
-                color = VoenColors.onSurfaceVariant
-            )
             sourceUrls.forEachIndexed { index, url ->
                 Text(
                     text = "${index + 1}. $url",
