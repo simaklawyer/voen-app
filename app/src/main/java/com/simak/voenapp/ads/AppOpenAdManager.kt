@@ -23,7 +23,7 @@ import kotlinx.coroutines.flow.StateFlow
 
 /**
  * App Open ads are frequency-capped:
- * - no ads during the first two app launches;
+ * - no ad on the first launch after installation;
  * - at least four hours between impressions;
  * - warm foreground returns require two minutes in background;
  * - an ad that loads too late is discarded for this foreground event.
@@ -136,6 +136,12 @@ class AppOpenAdManager(application: Application) :
 
         val now = System.currentTimeMillis()
         val elapsedForeground = SystemClock.elapsedRealtime() - foregroundStartedAt
+        if (elapsedForeground > AppOpenAdPolicy.MAX_LAUNCH_AD_DELAY_MS) {
+            // Discard a late creative instead of showing it on a later screen or return.
+            _bannerRequestsAllowed.value = true
+            clearAd()
+            return
+        }
         val lastImpression = preferences.getLong(KEY_LAST_IMPRESSION_AT, 0L)
         val backgroundAt = preferences.getLong(KEY_LAST_BACKGROUND_AT, 0L)
         if (!AppOpenAdPolicy.shouldShow(
