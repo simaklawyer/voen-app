@@ -67,12 +67,6 @@ import com.simak.voenapp.ui.components.SectionEyebrow
 import com.simak.voenapp.ui.components.ToolCard
 import com.simak.voenapp.ui.theme.VoenColors
 
-private data class OnboardingRole(
-    val title: String,
-    val description: String,
-    val icon: androidx.compose.ui.graphics.vector.ImageVector
-)
-
 @Composable
 fun HomeScreen(
     onOpenSearch: () -> Unit,
@@ -158,7 +152,7 @@ fun HomeScreen(
     }
 }
 @Composable
-private fun SavedArticleCard(article: com.simak.voenapp.data.model.ArticleMeta, eyebrow: String, onOpenArticle: (String) -> Unit) {
+fun SavedArticleCard(article: com.simak.voenapp.data.model.ArticleMeta, eyebrow: String, onOpenArticle: (String) -> Unit) {
     PremiumCard(modifier = Modifier.fillMaxWidth().clickable { onOpenArticle(article.id) }) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Text(eyebrow.uppercase(), color = VoenColors.secondary, style = androidx.compose.material3.MaterialTheme.typography.labelSmall)
