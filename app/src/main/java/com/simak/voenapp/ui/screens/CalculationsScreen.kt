@@ -36,7 +36,7 @@ private fun rub(value: Double): String = NumberFormat.getCurrencyInstance(Locale
 @Composable
 fun CalculationsScreen() {
     var tab by rememberSaveable { mutableStateOf("wound") }
-    var after by rememberSaveable { mutableStateOf(true) }
+    var injuryDateCategory by rememberSaveable { mutableStateOf("fromNov14") }
     var severity by rememberSaveable { mutableStateOf("heavy") }
     var disability by rememberSaveable { mutableStateOf(false) }
     var group by rememberSaveable { mutableStateOf(3) }
@@ -98,7 +98,23 @@ fun CalculationsScreen() {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text("Выплаты при ранении", style = MaterialTheme.typography.titleLarge)
                             Text("Дата увечья", style = MaterialTheme.typography.labelLarge)
-                            ChoiceRow(listOf("С 13.11.2024" to true, "До 13.11.2024" to false), after) { after = it }
+                            ChoiceRow(
+                                listOf(
+                                    "До 13.11.2024" to "beforeNov13",
+                                    "13.11.2024" to "nov13",
+                                    "С 14.11.2024" to "fromNov14"
+                                ),
+                                injuryDateCategory
+                            ) { injuryDateCategory = it }
+                            if (disability) {
+                                Text("Дата увечья для выплаты при инвалидности по Указу № 968", style = MaterialTheme.typography.labelLarge)
+                                Text(
+                                    if (injuryDateCategory == "fromNov14") "Применяется общий механизм 4 млн ₽ с учётом ранее выплаченной суммы."
+                                    else "Для увечий до 14.11.2024 предусмотрен отдельный маршрут выплаты через Фонд «Защитники Отечества» при соблюдении условий.",
+                                    color = VoenColors.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
                             Text("Степень тяжести по справке", style = MaterialTheme.typography.labelLarge)
                             ChoiceRow(listOf("Тяжёлое" to "heavy", "Лёгкое" to "light", "Иное" to "other"), severity) { severity = it }
                             Text("Установлена инвалидность", style = MaterialTheme.typography.labelLarge)
@@ -118,17 +134,27 @@ fun CalculationsScreen() {
                     }
                 }
                 item {
-                    val base = if (disability) 4_000_000.0 else if (!after) 3_000_000.0 else when (severity) { "heavy" -> 3_000_000.0; "light" -> 1_000_000.0; else -> 100_000.0 }
+                    val injuryBase = if (injuryDateCategory == "beforeNov13") 3_000_000.0 else when (severity) {
+                        "heavy" -> 3_000_000.0
+                        "light" -> 1_000_000.0
+                        else -> 100_000.0
+                    }
+                    val disabilityRouteAvailable = injuryDateCategory == "fromNov14"
+                    val base = if (disability && disabilityRouteAvailable) 4_000_000.0 else injuryBase
                     val insurance = if (disability) listOf(2_762_446.29, 1_841_630.87, 920_815.44)[group - 1] else when (severity) { "heavy" -> 368_326.17; "light" -> 92_081.53; else -> 0.0 }
                     val topUp = (base - number(paid)).coerceAtLeast(0.0)
                     ResultCard("Предварительный результат", listOf(
-                        "Расчётный итог по Указу № 98" to rub(base),
+                        "Расчётный итог по Указу № 98 / № 968" to rub(base),
                         "Остаток с учётом указанной выплаты" to rub(topUp),
+                        "Маршрут по инвалидности" to if (disability) {
+                            if (disabilityRouteAvailable) "Указ № 968: итог 4 млн ₽ с зачётом ранее выплаченного"
+                            else "Увечье до 14.11.2024: проверить порядок через Фонд «Защитники Отечества»"
+                        } else "Не применимо",
                         "Страховая сумма по таблице-ориентиру" to if (insurance > 0) rub(insurance) else "Не рассчитана",
                         "Пособие по ч. 12 ст. 3 Закона № 306-ФЗ" to if (dismissed) rub(if (injuryServiceType == "contract") 3_683_261.71 else 1_841_630.87) else "Не учитывается"
                     ))
                 }
-                item { WarningCard("Ориентиры страховых сумм по 52-ФЗ и пособия по 306-ФЗ обновлены на 2026 год. 3 млн / 1 млн / 100 тыс. по Указу № 98 применяются не за любое ранение: проверяются категория получателя, обстоятельства, дата события и перечень увечий. Страховая выплата по 52-ФЗ — самостоятельный страховой случай. Пособие по ч. 12 ст. 3 Закона № 306-ФЗ зависит от основания увольнения, причинной связи и категории службы. До обращения получите письменный расчёт уполномоченного органа.") }
+                item { WarningCard("Для увечий до 13.11.2024 сохранён прежний общий размер 3 млн ₽ по Указу № 98 для предусмотренных категорий. С 13.11.2024 применяются суммы по степени тяжести: 3 млн / 1 млн / 100 тыс. ₽ при выполнении условий Указа № 967 и ПП № 1534. Механизм 4 млн ₽ по Указу № 968 применяется к увечьям, полученным с 14.11.2024, с зачётом ранее выплаченного; более ранние случаи требуют отдельного маршрута через Фонд «Защитники Отечества». Выплаты по 52-ФЗ и пособие по ч. 12 ст. 3 Закона № 306-ФЗ — самостоятельные основания. Это ориентир, а не решение о назначении выплаты.") }
             }
             "severance" -> {
                 item {
@@ -241,10 +267,40 @@ fun CalculationsScreen() {
                 item {
                     PremiumCard(Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Кредитные каникулы — отдельная мера", style = MaterialTheme.typography.titleMedium)
-                            Text("Требование по статье 1 Закона № 377-ФЗ нужно направить кредитору не позднее 31.12.2026. Оно доступно только установленным законом категориям заёмщиков и членов их семей при соблюдении условия о дате кредита относительно мобилизации / участия в СВО.", style = MaterialTheme.typography.bodyMedium)
-                            Text("Льготный период обычно рассчитывается как соответствующий период мобилизации, участия в СВО или действия контракта, увеличенный на 180 дней. Отдельно учитываются стационарное лечение вследствие увечья/заболевания и признание безвестно отсутствующим.", style = MaterialTheme.typography.bodySmall, color = VoenColors.onSurfaceVariant)
-                            Text("Срок обращения до 31.12.2026 не означает, что любой кредит автоматически получит отсрочку. Проверьте статью 1 и условия договора с банком.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                            Text("Проверка права на кредитные каникулы", style = MaterialTheme.typography.titleMedium)
+                            Text("Закон № 377-ФЗ, статья 1. Право на каникулы есть у мобилизованного, контрактника, добровольца, а также члена их семьи при выполнении условий закона. Кредит должен быть получен до даты мобилизации / начала участия в СВО / подписания контракта добровольцем.", style = MaterialTheme.typography.bodyMedium)
+                            Text("Кто обращается?", style = MaterialTheme.typography.labelLarge)
+                            ChoiceRow(listOf("Сам военнослужащий / участник" to "service", "Член семьи" to "family"), holidayApplicant) { holidayApplicant = it }
+                            OutlinedTextField(
+                                holidayLoanDate,
+                                { holidayLoanDate = it.take(10) },
+                                Modifier.fillMaxWidth(),
+                                label = { Text("Дата заключения кредитного договора, ГГГГ-ММ-ДД") },
+                                singleLine = true
+                            )
+                            OutlinedTextField(
+                                holidayStatusDate,
+                                { holidayStatusDate = it.take(10) },
+                                Modifier.fillMaxWidth(),
+                                label = { Text("Дата мобилизации / начала участия / контракта добровольца") },
+                                singleLine = true
+                            )
+                            val loanDate = runCatching { LocalDate.parse(holidayLoanDate) }.getOrNull()
+                            val statusDate = runCatching { LocalDate.parse(holidayStatusDate) }.getOrNull()
+                            val loanBeforeStatus = loanDate != null && statusDate != null && loanDate.isBefore(statusDate)
+                            val validLoanDates = loanDate != null && statusDate != null && !loanDate.isAfter(LocalDate.now()) && !statusDate.isAfter(LocalDate.now())
+                            ResultCard("Предварительный результат", listOf(
+                                "Проверка дат" to when {
+                                    !validLoanDates -> "Введите корректные непредстоящие даты"
+                                    loanBeforeStatus -> "Кредит заключён до указанной даты участия"
+                                    else -> "Кредит не предшествует дате участия — условие не подтверждено"
+                                },
+                                "Кто обращается" to if (holidayApplicant == "family") "Член семьи участника" else "Сам участник",
+                                "Можно ли обратиться" to if (validLoanDates && loanBeforeStatus) "Предварительно да, если статус входит в ст. 1 Закона № 377-ФЗ" else "Нужно проверить иные основания"
+                            ))
+                            Text("Требование можно направить в период действия кредитного договора, но не позднее 31.12.2026. Его может подать представитель при подтверждении полномочий. Кредитор рассматривает требование не более 10 дней; при отсутствии ответа в течение 15 дней после направления льготный период считается установленным при соблюдении закона.", style = MaterialTheme.typography.bodySmall, color = VoenColors.onSurfaceVariant)
+                            Text("Срок льготного периода: длительность мобилизации / участия в СВО / контракта добровольца + 180 дней. Период может продлеваться на стационарное лечение из-за увечья или заболевания, полученных при выполнении задач, либо на время признания судом безвестно отсутствующим.", style = MaterialTheme.typography.bodySmall, color = VoenColors.onSurfaceVariant)
+                            Text("Это проверка только базового условия даты кредита и не учитывает специальные категории задач с 06.08.2024, требования к виду кредита и все исключения закона. Отметка приложения не создаёт право на каникулы: решение и документы проверяет кредитор.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                         }
                     }
                 }
