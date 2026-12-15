@@ -56,7 +56,11 @@ jobs:
           set -euo pipefail
           if [ -n "$RELEASE_KEYSTORE_BASE64" ] && [ -n "$RELEASE_STORE_PASSWORD" ] && [ -n "$RELEASE_KEY_ALIAS" ] && [ -n "$RELEASE_KEY_PASSWORD" ]; then
             KEYSTORE="$RUNNER_TEMP/voen-release.jks"
-            printf '%s' "$RELEASE_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE"
+            CLEAN_B64="$(printf '%s' "$RELEASE_KEYSTORE_BASE64" | tr -d '[:space:]')"
+            echo "Normalized Base64 character count: ${#CLEAN_B64}"
+            printf '%s' "$CLEAN_B64" | sha256sum | awk '{print "Normalized Base64 SHA256: "$1}'
+            printf '%s' "$CLEAN_B64" | base64 --decode > "$KEYSTORE"
+            sha256sum "$KEYSTORE" | awk '{print "Decoded keystore SHA256: "$1}'
             test -s "$KEYSTORE"
             echo "Decoded keystore size: $(wc -c < "$KEYSTORE") bytes"
             if ! keytool -list -keystore "$KEYSTORE" -storetype JKS -storepass "$RELEASE_STORE_PASSWORD" -alias "$RELEASE_KEY_ALIAS"; then
