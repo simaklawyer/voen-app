@@ -26,7 +26,7 @@
 
 - Debug-сборка использует тестовые блоки Яндекса `demo-appopenad-yandex` и `demo-banner-yandex`.
 - Release использует App Open `R-M-20648571-2` и баннер `R-M-20648571-1`; значения можно переопределить через `YANDEX_APP_OPEN_AD_UNIT_ID` и `YANDEX_BANNER_AD_UNIT_ID`.
-- Ограничения App Open Ads: первый запуск без App Open; со второго запуска показ возможен, не более одного показа за foreground-сессию, минимум четыре часа между подтверждёнными impressions, возврат из фона допускается после двух минут.
+- Ограничения App Open Ads: первые два открытия без App Open; с третьего открытия показ возможен, не более одного показа за foreground-сессию, минимум четыре часа между подтверждёнными impressions, возврат из фона допускается после двух минут.
 - CI использует JDK 17 и Gradle 8.9; выполняет `testDebugUnitTest`, `assembleDebug`, `assembleRelease` и `bundleRelease`.
 - Workflow запускается при push и при открытии/обновлении PR в `main` или `release/**`.
 - В репозитории нет Gradle Wrapper: локальная сборка требует установленного Gradle 8.9 и Android SDK.
