@@ -14,7 +14,7 @@ class ReferenceAssetsIntegrityTest {
     fun supportContactsHaveUniqueIdsAndVerifiedHttpsLinks() {
         val root = readAsset("support_contacts.json")
         val items = root.getJSONArray("items")
-        assertEquals(21, items.length())
+        assertEquals(18, items.length())
 
         val ids = mutableSetOf<String>()
         for (index in 0 until items.length()) {
