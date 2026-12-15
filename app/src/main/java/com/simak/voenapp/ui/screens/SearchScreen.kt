@@ -77,8 +77,14 @@ private data class OnboardingRole(
 fun SearchScreen(onOpenArticle: (String) -> Unit) {
     val context = LocalContext.current
     val repository = remember(context) { ContentRepository.fromAssets(context) }
+    val userStore = remember(context) { UserPreferencesStore(context) }
+    val role by userStore.role.collectAsState(initial = "Военнослужащий")
     var query by rememberSaveable { mutableStateOf("") }
-    val results = remember(query, repository) { repository.search(query) }
+    val results = remember(query, repository, role) {
+        repository.search(query).filter { article ->
+            article.targetRoles.isEmpty() || role in article.targetRoles
+        }
+    }
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { SectionEyebrow("Поиск по базе") }
         item { Text("Найдём нужное", style = androidx.compose.material3.MaterialTheme.typography.headlineLarge) }
