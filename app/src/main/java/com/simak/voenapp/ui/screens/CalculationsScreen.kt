@@ -41,6 +41,7 @@ fun CalculationsScreen() {
     var group by rememberSaveable { mutableStateOf(3) }
     var paid by rememberSaveable { mutableStateOf("0") }
     var dismissed by rememberSaveable { mutableStateOf(false) }
+    var injuryServiceType by rememberSaveable { mutableStateOf("contract") }
     var postSalary by rememberSaveable { mutableStateOf("") }
     var rankSalary by rememberSaveable { mutableStateOf("") }
     var years by rememberSaveable { mutableStateOf("") }
@@ -73,7 +74,7 @@ fun CalculationsScreen() {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             Text("Выплаты при ранении", style = MaterialTheme.typography.titleLarge)
                             Text("Дата увечья", style = MaterialTheme.typography.labelLarge)
-                            ChoiceRow(listOf("После 12.11.2024" to true, "До 13.11.2024" to false), after) { after = it }
+                            ChoiceRow(listOf("С 13.11.2024" to true, "До 13.11.2024" to false), after) { after = it }
                             Text("Степень тяжести по справке", style = MaterialTheme.typography.labelLarge)
                             ChoiceRow(listOf("Тяжёлое" to "heavy", "Лёгкое" to "light", "Иное" to "other"), severity) { severity = it }
                             Text("Установлена инвалидность", style = MaterialTheme.typography.labelLarge)
@@ -85,21 +86,25 @@ fun CalculationsScreen() {
                             OutlinedTextField(paid, { paid = it.take(18) }, Modifier.fillMaxWidth(), label = { Text("Уже выплачено по Указу № 98, ₽") })
                             Text("Увольнение по негодности вследствие военной травмы", style = MaterialTheme.typography.labelLarge)
                             ChoiceRow(listOf("Нет" to false, "Да" to true), dismissed) { dismissed = it }
+                            if (dismissed) {
+                                Text("Категория службы для пособия по ч. 12 ст. 3 Закона № 306-ФЗ", style = MaterialTheme.typography.labelLarge)
+                                ChoiceRow(listOf("Контракт / предусмотренный законом доброволец" to "contract", "Призыв / военные сборы" to "draft"), injuryServiceType) { injuryServiceType = it }
+                            }
                         }
                     }
                 }
                 item {
                     val base = if (disability) 4_000_000.0 else if (!after) 3_000_000.0 else when (severity) { "heavy" -> 3_000_000.0; "light" -> 1_000_000.0; else -> 100_000.0 }
-                    val insurance = if (disability) listOf(2_656_198.36, 1_770_798.92, 885_399.46)[group - 1] else when (severity) { "heavy" -> 354_159.77; "light" -> 88_539.95; else -> 0.0 }
+                    val insurance = if (disability) listOf(2_762_446.29, 1_841_630.87, 920_815.44)[group - 1] else when (severity) { "heavy" -> 368_326.17; "light" -> 92_081.53; else -> 0.0 }
                     val topUp = (base - number(paid)).coerceAtLeast(0.0)
                     ResultCard("Предварительный результат", listOf(
                         "Расчётный итог по Указу № 98" to rub(base),
                         "Остаток с учётом указанной выплаты" to rub(topUp),
                         "Страховая сумма по таблице-ориентиру" to if (insurance > 0) rub(insurance) else "Не рассчитана",
-                        "Пособие при увольнении" to if (dismissed) rub(3_541_597.80) else "Не учитывается"
+                        "Пособие по ч. 12 ст. 3 Закона № 306-ФЗ" to if (dismissed) rub(if (injuryServiceType == "contract") 3_683_261.71 else 1_841_630.87) else "Не учитывается"
                     ))
                 }
-                item { WarningCard("Важно: страховые суммы и пособие в этом ориентире взяты из исходной памятки за 2025 год и могли измениться. Переходные правила для даты ранения, основания и документы необходимо проверить отдельно. Значения не являются решением о назначении выплаты.") }
+                item { WarningCard("Ориентиры страховых сумм по 52-ФЗ и пособия по 306-ФЗ обновлены на 2026 год. 3 млн / 1 млн / 100 тыс. по Указу № 98 применяются не за любое ранение: проверяются категория получателя, обстоятельства, дата события и перечень увечий. Страховая выплата по 52-ФЗ — самостоятельный страховой случай. Пособие по ч. 12 ст. 3 Закона № 306-ФЗ зависит от основания увольнения, причинной связи и категории службы. До обращения получите письменный расчёт уполномоченного органа.") }
             }
             "severance" -> {
                 item {
