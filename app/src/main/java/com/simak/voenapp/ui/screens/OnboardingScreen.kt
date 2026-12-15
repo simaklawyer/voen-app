@@ -73,12 +73,6 @@ private data class OnboardingRole(
     val icon: androidx.compose.ui.graphics.vector.ImageVector
 )
 
-private data class OnboardingRole(
-    val title: String,
-    val description: String,
-    val icon: androidx.compose.ui.graphics.vector.ImageVector
-)
-
 @Composable
 fun OnboardingScreen(onContinue: (String) -> Unit) {
     var selectedRole by rememberSaveable { mutableStateOf("Военнослужащий") }
