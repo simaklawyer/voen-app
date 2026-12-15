@@ -12,8 +12,9 @@ class AppOpenAdPolicyTest {
     }
 
     @Test
-    fun secondColdLaunchMayShowAdWithinSplashWindow() {
-        assertTrue(policy(launchCount = 2, isColdStart = true))
+    fun thirdColdLaunchMayShowAdWithinSplashWindow() {
+        assertFalse(policy(launchCount = 2, isColdStart = true))
+        assertTrue(policy(launchCount = 3, isColdStart = true))
     }
 
     @Test
@@ -52,7 +53,7 @@ class AppOpenAdPolicyTest {
     }
 
     private fun policy(
-        launchCount: Int = 2,
+        launchCount: Int = 3,
         isColdStart: Boolean = true,
         elapsedForegroundMs: Long = 1_000L,
         lastImpressionAtMs: Long = 0L,
