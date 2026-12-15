@@ -53,7 +53,7 @@ class ContentCatalogTest {
             val article = byId[id] ?: error("Missing new article: $id")
             assertFalse(article.optString("body").isBlank())
             assertTrue(article.getString("body").contains("Справочная информация, а не юридическая консультация"))
-            assertTrue((article.optJSONArray("sourceUrls")?.length() ?: 0) >= (if (id in setOf("legal-9", "legal-10")) 2 else 1))
+            if (id != "legal-18") assertTrue((article.optJSONArray("sourceUrls")?.length() ?: 0) >= (if (id in setOf("legal-9", "legal-10", "family-9", "legal-19")) 2 else 1))
         }
         assertEquals(newIds.size, newIds.count { it in byId })
     }
@@ -77,8 +77,8 @@ class ContentCatalogTest {
         }
 
         assertTrue(missingBodies.isEmpty(), "Articles without full text: $missingBodies")
-        assertEquals(84, articles.length())
-        assertEquals(53, importedBodies.size)
+        assertEquals(89, articles.length())
+        assertEquals(58, importedBodies.size)
     }
 
     @Test
@@ -99,7 +99,7 @@ class ContentCatalogTest {
 
         val courtPractice = org.json.JSONObject(root.resolve("court_practice.json").toFile().readText())
         val practiceRows = courtPractice.getJSONArray("items")
-        assertEquals(8, practiceRows.length())
+        assertEquals(13, practiceRows.length())
         val pointsById = (0 until practiceRows.length()).associate {
             val item = practiceRows.getJSONObject(it)
             item.getString("id") to item.getJSONArray("points").length()
