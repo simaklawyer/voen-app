@@ -43,7 +43,7 @@ class ContentCatalogTest {
         val newIds = listOf(
             "money-12", "money-13", "health-9", "health-10", "service-11", "service-12",
             "housing-4", "housing-5", "housing-6", "family-6", "family-7", "benefits-3",
-            "documents-3", "legal-7", "legal-8", "legal-9", "legal-10", "service-14", "housing-7", "health-11", "legal-11", "health-12", "emergency-5", "service-15", "service-16", "legal-12", "emergency-6", "after-2", "health-13", "service-17", "health-14", "health-15", "family-9", "legal-18", "legal-19", "money-credit-discharge-2026", "family-two-pensions-54p", "cto-border-payments-2026"
+            "documents-3", "legal-7", "legal-8", "legal-9", "legal-10", "service-14", "housing-7", "health-11", "legal-11", "health-12", "emergency-5", "service-15", "service-16", "legal-12", "emergency-6", "after-2", "health-13", "service-17", "health-14", "health-15", "family-9", "legal-18", "legal-19", "money-credit-discharge-2026", "family-two-pensions-54p", "cto-border-payments-2026", "money-contract-payment-400k-2026", "money-military-pension-share-2026", "legal-tax-benefits-svo-2026", "service-conscription-year-round-2026"
         )
         val byId = (0 until articles.length()).associateBy(
             { articles.getJSONObject(it).getString("id") },
@@ -77,7 +77,7 @@ class ContentCatalogTest {
         }
 
         assertTrue(missingBodies.isEmpty(), "Articles without full text: $missingBodies")
-        assertEquals(92, articles.length())
+        assertEquals(96, articles.length())
         assertEquals(58, importedBodies.size)
     }
 
