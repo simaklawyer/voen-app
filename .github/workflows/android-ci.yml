@@ -53,11 +53,11 @@ jobs:
       - name: Prepare optional release signing key
         shell: bash
         run: |
-          if [ -n "$RELEASE_KEYSTORE_BASE64" ]; then
+          if [ -n "$RELEASE_KEYSTORE_BASE64" ] && [ -n "$RELEASE_STORE_PASSWORD" ] && [ -n "$RELEASE_KEY_ALIAS" ] && [ -n "$RELEASE_KEY_PASSWORD" ]; then
             printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/voen-release.jks"
             echo "RELEASE_STORE_FILE=$RUNNER_TEMP/voen-release.jks" >> "$GITHUB_ENV"
           else
-            echo "::warning::Release signing secrets are not configured. Release artifacts will be unsigned and must not be uploaded to RuStore."
+            echo "::warning::Release signing secrets are missing or incomplete. Release APK/AAB will be built only for compile verification and will not be uploaded."
           fi
 
       - name: Run unit tests
@@ -77,7 +77,7 @@ jobs:
           if-no-files-found: error
 
       - name: Verify Release APK and AAB signatures
-        if: env.RELEASE_KEYSTORE_BASE64 != ''
+        if: env.RELEASE_KEYSTORE_BASE64 != '' && env.RELEASE_STORE_PASSWORD != '' && env.RELEASE_KEY_ALIAS != '' && env.RELEASE_KEY_PASSWORD != ''
         shell: bash
         run: |
           APK="app/build/outputs/apk/release/app-release.apk"
@@ -90,7 +90,7 @@ jobs:
           jarsigner -verify "$AAB"
 
       - name: Upload signed Release APK and AAB
-        if: env.RELEASE_KEYSTORE_BASE64 != ''
+        if: env.RELEASE_KEYSTORE_BASE64 != '' && env.RELEASE_STORE_PASSWORD != '' && env.RELEASE_KEY_ALIAS != '' && env.RELEASE_KEY_PASSWORD != ''
         uses: actions/upload-artifact@v4
         with:
           name: voen-app-release
