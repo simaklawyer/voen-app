@@ -22,9 +22,9 @@ Release uses the supplied production placement IDs by default. They can be overr
 - `YANDEX_APP_OPEN_AD_UNIT_ID`
 - `YANDEX_BANNER_AD_UNIT_ID`
 
-The App Open slot is initialized from `VoenApplication` after Yandex Mobile Ads SDK initialization. The existing display policy is intentionally retained: it suppresses ads during the first two launches, applies a four-hour impression cooldown, requires a background interval on warm returns, and avoids showing an ad that loads too late.
+The App Open slot is initialized from `VoenApplication` after Yandex Mobile Ads SDK initialization. The first two foreground sessions after installation are kept ad-free; App Open becomes eligible from the third foreground session. It applies a four-hour impression cooldown, requires a two-minute background interval on warm returns, and discards a creative that loads more than eight seconds after foregrounding. Session count is persisted on each ProcessLifecycleOwner foreground event, not only on process creation.
 
-The adaptive sticky banner is displayed above the bottom navigation on the four primary tabs. Its actual measured height is reserved by Material 3 `Scaffold`; it does not overlay the app's buttons or reading content. It is not shown on onboarding or secondary reading/editing screens.
+The adaptive inline banner is displayed above the bottom navigation on the four primary tabs with a maximum height of 60 dp (`BannerSize.Inline(width, maxHeight)`). Its measured height is reserved by Material 3 `Scaffold`; it does not overlay the app's buttons or reading content. It is not shown on onboarding or secondary reading/editing screens.
 
 ## Privacy and consent
 
@@ -42,6 +42,6 @@ The current application configuration explicitly sets Yandex user consent to `fa
 
 ## Operational notes
 
-- The SDK documentation advises against issuing App Open and banner requests simultaneously during initial app startup. The App Open request begins in the Application lifecycle; the banner is composed only on the primary app tabs after the welcome/onboarding flow. Check real-device logs and network timing during QA.
+- The SDK documentation advises against issuing App Open and banner requests simultaneously during initial app startup. The App Open request begins in the Application lifecycle; the banner is composed only on the primary app tabs after the welcome/onboarding flow, using a 60 dp maximum inline height. Check real-device logs and network timing during QA.
 - A successful Gradle build confirms dependency and API compilation, not that the ad server will return a live creative. Fill rate depends on placement configuration, geography, traffic, and account status.
 - The app currently has no release signing key configured. Yandex integration does not change the separate signing requirement for a store-ready release.
