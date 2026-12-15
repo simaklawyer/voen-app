@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import com.simak.voenapp.BuildConfig
 import com.simak.voenapp.VoenApplication
 import com.yandex.mobile.ads.compose.Banner
@@ -31,7 +32,7 @@ fun YandexStickyBanner(modifier: Modifier = Modifier) {
 
     BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
         val bannerState = rememberBannerAdState(
-            adSize = BannerSize.Sticky(width = maxWidth)
+            adSize = BannerSize.Inline(width = maxWidth, maxHeight = 60.dp)
         )
 
         LaunchedEffect(bannerState) {
