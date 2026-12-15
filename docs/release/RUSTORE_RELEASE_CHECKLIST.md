@@ -6,10 +6,10 @@
 - Display name: `ВоенПраво`
 - Initial release version: `1.0.0` / `versionCode 1`
 - `minSdk 26`, `targetSdk 35`, `compileSdk 35`
-- Yandex Mobile Ads SDK: `com.yandex.android:mobileads:8.7.0`
-- Ad format: App Open Ad
+- Yandex Mobile Ads SDK: `com.yandex.android:mobileads:8.8.0`
+- Ad formats: App Open Ad and adaptive inline banner.
 - Debug builds use Yandex demo placement `demo-appopenad-yandex`.
-- Release builds use `YANDEX_APP_OPEN_AD_UNIT_ID`; if the value is absent, ads are disabled in the release build.
+- Release builds use App Open placement `R-M-20648571-2` and banner placement `R-M-20648571-1` by default; Gradle properties or environment variables can override these IDs. Debug builds use official Yandex demo placements.
 - Release signing is enabled only when all four signing environment variables are supplied.
 
 ## Yandex Advertising Network
