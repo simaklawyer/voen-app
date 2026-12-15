@@ -16,7 +16,11 @@ data class ArticleMeta(
     val summary: String,
     val tags: List<String>,
     val body: String = "",
-    val sourceUrls: List<String> = emptyList()
+    val sourceUrls: List<String> = emptyList(),
+    val lastVerifiedDate: String? = null,
+    val normativeSource: List<String> = emptyList(),
+    val targetRoles: List<String> = emptyList(),
+    val reviewStatus: String = "pending_review"
 )
 
 data class Article(
