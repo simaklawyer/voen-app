@@ -77,13 +77,17 @@ private data class OnboardingRole(
 fun SectionsScreen(onOpenArticle: (String) -> Unit) {
     val context = LocalContext.current
     val repository = remember(context) { ContentRepository.fromAssets(context) }
+    val userStore = remember(context) { UserPreferencesStore(context) }
+    val role by userStore.role.collectAsState(initial = "Военнослужащий")
     var expandedSectionId by rememberSaveable { mutableStateOf<String?>(null) }
     LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item { SectionEyebrow("База знаний") }
         item { Text("Разделы", style = androidx.compose.material3.MaterialTheme.typography.headlineLarge) }
         item { Text("Выберите тему, чтобы быстро перейти к нужным материалам.", color = VoenColors.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = 8.dp)) }
         items(repository.sections, key = { it.id }) { section ->
-            val sectionArticles = repository.articlesForSection(section.id)
+            val sectionArticles = repository.articlesForSection(section.id).filter { article ->
+                article.targetRoles.isEmpty() || role in article.targetRoles
+            }
             val expanded = expandedSectionId == section.id
             PremiumCard(modifier = Modifier.fillMaxWidth().animateContentSize()) {
                 Column {
