@@ -98,7 +98,7 @@ fun SearchScreen(onOpenArticle: (String) -> Unit) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                         Text(article.title, style = androidx.compose.material3.MaterialTheme.typography.titleMedium)
                         Text(article.summary, color = VoenColors.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium)
-                        Text("${article.tags.joinToString(" · ")}  ·  ${article.updated}", color = VoenColors.secondary, style = androidx.compose.material3.MaterialTheme.typography.labelSmall)
+                        Text(article.tags.joinToString(" · "), color = VoenColors.secondary, style = androidx.compose.material3.MaterialTheme.typography.labelSmall)
                         Text(if (article.body.isBlank()) "Полный текст готовится" else "Есть полный текст", color = VoenColors.onSurfaceVariant, style = androidx.compose.material3.MaterialTheme.typography.labelSmall)
                     }
                 }
