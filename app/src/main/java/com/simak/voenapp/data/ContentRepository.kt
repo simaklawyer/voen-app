@@ -101,7 +101,28 @@ class ContentRepository private constructor(
                     val array = item.optJSONArray("sourceUrls") ?: JSONArray()
                     for (sourceIndex in 0 until array.length()) add(array.getString(sourceIndex))
                 }
-                add(ArticleMeta(item.getString("id"), item.getString("updated"), item.getString("sectionId"), item.getString("title"), item.getString("summary"), tags, item.optString("body"), sourceUrls))
+                val normativeSource = buildList {
+                    val array = item.optJSONArray("normativeSource") ?: JSONArray()
+                    for (sourceIndex in 0 until array.length()) add(array.getString(sourceIndex))
+                }
+                val targetRoles = buildList {
+                    val array = item.optJSONArray("targetRoles") ?: JSONArray()
+                    for (roleIndex in 0 until array.length()) add(array.getString(roleIndex))
+                }
+                add(ArticleMeta(
+                    item.getString("id"),
+                    item.getString("updated"),
+                    item.getString("sectionId"),
+                    item.getString("title"),
+                    item.getString("summary"),
+                    tags,
+                    item.optString("body"),
+                    sourceUrls,
+                    item.optString("lastVerifiedDate").takeIf { it.isNotBlank() && it != "null" },
+                    normativeSource,
+                    targetRoles,
+                    item.optString("reviewStatus", "pending_review")
+                ))
             }
         }
     }
