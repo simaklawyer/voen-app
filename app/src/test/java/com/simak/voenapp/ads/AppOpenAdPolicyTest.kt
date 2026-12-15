@@ -7,14 +7,13 @@ import kotlin.test.assertTrue
 class AppOpenAdPolicyTest {
 
     @Test
-    fun firstTwoLaunchesNeverShowAds() {
+    fun firstLaunchDoesNotShowAdImmediatelyAfterInstall() {
         assertFalse(policy(launchCount = 1, isColdStart = true))
-        assertFalse(policy(launchCount = 2, isColdStart = true))
     }
 
     @Test
-    fun thirdColdLaunchMayShowAdWithinSplashWindow() {
-        assertTrue(policy(launchCount = 3, isColdStart = true))
+    fun secondColdLaunchMayShowAdWithinSplashWindow() {
+        assertTrue(policy(launchCount = 2, isColdStart = true))
     }
 
     @Test
@@ -53,7 +52,7 @@ class AppOpenAdPolicyTest {
     }
 
     private fun policy(
-        launchCount: Int = 3,
+        launchCount: Int = 2,
         isColdStart: Boolean = true,
         elapsedForegroundMs: Long = 1_000L,
         lastImpressionAtMs: Long = 0L,
