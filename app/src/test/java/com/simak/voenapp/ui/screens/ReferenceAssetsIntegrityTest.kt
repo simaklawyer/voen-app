@@ -14,7 +14,7 @@ class ReferenceAssetsIntegrityTest {
     fun supportContactsHaveUniqueIdsAndVerifiedHttpsLinks() {
         val root = readAsset("support_contacts.json")
         val items = root.getJSONArray("items")
-        assertEquals(18, items.length())
+        assertEquals(21, items.length())
 
         val ids = mutableSetOf<String>()
         for (index in 0 until items.length()) {
@@ -52,7 +52,7 @@ class ReferenceAssetsIntegrityTest {
     @Test
     fun legalActLibraryHasUniqueIdsAndNewActsLinkToConsultantPlus() {
         val root = readAsset("legal_sources.json")
-        assertEquals("15.12.2026", root.optString("lastUpdated"))
+        assertTrue(!root.has("lastUpdated"))
         val items = root.getJSONArray("items")
         assertEquals(73, items.length())
 
