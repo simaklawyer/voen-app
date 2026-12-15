@@ -43,7 +43,7 @@ class ContentCatalogTest {
         val newIds = listOf(
             "money-12", "money-13", "health-9", "health-10", "service-11", "service-12",
             "housing-4", "housing-5", "housing-6", "family-6", "family-7", "benefits-3",
-            "documents-3", "legal-7", "legal-8", "legal-9", "legal-10", "service-14", "housing-7", "health-11", "legal-11", "health-12", "emergency-5", "service-15", "service-16", "legal-12", "emergency-6", "after-2", "health-13", "service-17", "health-14", "health-15", "family-9", "legal-18", "legal-19"
+            "documents-3", "legal-7", "legal-8", "legal-9", "legal-10", "service-14", "housing-7", "health-11", "legal-11", "health-12", "emergency-5", "service-15", "service-16", "legal-12", "emergency-6", "after-2", "health-13", "service-17", "health-14", "health-15", "family-9", "legal-18", "legal-19", "money-credit-discharge-2026", "family-two-pensions-54p"
         )
         val byId = (0 until articles.length()).associateBy(
             { articles.getJSONObject(it).getString("id") },
@@ -77,7 +77,7 @@ class ContentCatalogTest {
         }
 
         assertTrue(missingBodies.isEmpty(), "Articles without full text: $missingBodies")
-        assertEquals(89, articles.length())
+        assertEquals(91, articles.length())
         assertEquals(58, importedBodies.size)
     }
 
@@ -99,7 +99,7 @@ class ContentCatalogTest {
 
         val courtPractice = org.json.JSONObject(root.resolve("court_practice.json").toFile().readText())
         val practiceRows = courtPractice.getJSONArray("items")
-        assertEquals(13, practiceRows.length())
+        assertEquals(7, practiceRows.length())
         val pointsById = (0 until practiceRows.length()).associate {
             val item = practiceRows.getJSONObject(it)
             item.getString("id") to item.getJSONArray("points").length()
@@ -107,12 +107,46 @@ class ContentCatalogTest {
         assertEquals(15, pointsById["vs-17-2026"])
         assertEquals(5, pointsById["vs-1-2026"])
         assertTrue(pointsById.values.all { it > 0 })
+        assertFalse("gov-835-2024" in pointsById, "A government resolution must not appear as a court decision")
+        assertFalse("vs-theme-17-2026" in pointsById)
+        assertFalse("vs-theme-1-2026-regional-svo" in pointsById)
+        assertEquals(7, pointsById.keys.toSet().size)
         for (index in 0 until practiceRows.length()) {
             val item = practiceRows.getJSONObject(index)
             assertFalse(item.optString("summary").isBlank())
             val hasPublicSource = item.getJSONArray("sourceUrls").length() > 0
             val hasArchiveProvenance = !item.optString("sourceNote").isBlank()
             assertTrue(hasPublicSource || hasArchiveProvenance, "Missing source provenance: ${item.getString("id")}");
+        }
+    }
+
+    @Test
+    fun everyArticleHasReviewMetadataAndAudienceRoles() {
+        val articles = JSONArray(root.resolve("articles.json").toFile().readText())
+        val allowedRoles = setOf("Военнослужащий", "Член семьи", "Призывник")
+        for (index in 0 until articles.length()) {
+            val article = articles.getJSONObject(index)
+            assertTrue(article.has("lastVerifiedDate"))
+            assertTrue(article.has("normativeSource"))
+            assertTrue(article.has("targetRoles"))
+            assertTrue(article.has("reviewStatus"))
+            val roles = article.getJSONArray("targetRoles")
+            assertTrue(roles.length() > 0, "No audience for ${article.getString("id")}")
+            for (j in 0 until roles.length()) assertTrue(roles.getString(j) in allowedRoles)
+            val status = article.getString("reviewStatus")
+            assertTrue(status in setOf("pending_review", "source_checked", "archive_source_only"))
+            if (status == "source_checked") assertFalse(article.isNull("lastVerifiedDate"))
+            if (status == "pending_review") assertTrue(article.isNull("lastVerifiedDate"))
+        }
+    }
+
+    @Test
+    fun restrictedDspExtractIsNotPublishedInArticleBodies() {
+        val articles = JSONArray(root.resolve("articles.json").toFile().readText())
+        for (index in 0 until articles.length()) {
+            val article = articles.getJSONObject(index)
+            val body = article.optString("body").lowercase()
+            assertFalse("указаний минобороны (с пометкой" in body, "Restricted-source retelling in ${article.getString("id")}")
         }
     }
 
